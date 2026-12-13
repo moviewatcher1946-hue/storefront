@@ -9,8 +9,9 @@ return `<div class="pn"><h3>Delivery location</h3>
 <p class="area">${ic("pin")}<span>We deliver within <b>${esc(A.province)}</b> only. Choose your municipality to see the delivery fee.</span></p>
 <div id="mapslot" class="mapslot"></div><p class="pinhint" id="pinhint">${pinHint()}</p>
 ${LOCATE_OK?`<button type="button" class="g" onclick="locate()">${ic("pin")}Use my current location</button>`:""}
-<label class="fa-box">Type your full address<textarea id="fa" rows="2" oninput="faType(this.value)" placeholder="e.g. 12 Rizal St., Brgy. Poblacion, Pinamalayan 5208">${esc(FA.txt)}</textarea></label>
+<label class="fa-box">Type your full address<textarea id="fa" rows="2" oninput="faType(this.value)" placeholder="Any format: street, barangay, town, postal code, in any order">${esc(FA.txt)}</textarea></label>
 <p class="geo-s" id="fast">${esc(FA.msg)}</p>
+<label class="fa-box">Note on where in the area (optional)<input id="fnote" maxlength="200" value="${esc(P.addr.note||"")}" placeholder="e.g. beside the chapel, blue gate, near the sari-sari store" onchange="P.addr.note=this.value.trim();save()"></label>
 <div class="row" style="margin-top:12px">
 <label class="locked">Region<select disabled aria-disabled="true" title="Fixed: we only deliver here"><option>${esc(A.region)}</option></select></label>
 <label class="locked">Province<select disabled aria-disabled="true" title="Fixed: we only deliver here"><option>${esc(A.province)}</option></select></label>
@@ -25,3 +26,4 @@ const MP={el:null,map:null,mk:null,p:null,starting:0,failed:0,note:0};
 function loadLeaflet(){if(window.L&&window.L.map)return Promise.resolve();return MP.p||(MP.p=new Promise((ok,no)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(l);
 const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";s.onload=()=>window.L&&window.L.map?ok():no(new Error("map"));s.onerror=()=>no(new Error("map"));document.head.appendChild(s)}).catch(e=>{MP.p=null;throw e}))}
 const pinIcon=()=>window.L.divIcon({className:"pinic",html:'<svg viewBox="0 0 34 44"><path d="M17 43S3 28 3 16a14 14 0 0 1 28 0c0 12-14 27-14 27z" style="fill:var(--plum)" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="16" r="5.5" fill="#fff"/></svg>',iconSize:[34,44],iconAnchor:[17,43]});
+
