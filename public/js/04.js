@@ -4,10 +4,16 @@ function brgyHints(a){const paths=["/regions"],reg=(G.data["/regions"]||[]).find
 if(reg)paths.push("/regions/"+reg.code+"/provinces");const prv=reg&&(G.data["/regions/"+reg.code+"/provinces"]||[]).find(p=>/oriental mindoro/i.test(p.name));
 if(prv)paths.push("/provinces/"+prv.code+"/cities");const tw=prv&&a.city&&(G.data["/provinces/"+prv.code+"/cities"]||[]).find(c=>normTown(c.name)===normTown(a.city));
 if(tw)paths.push("/cities/"+tw.code+"/barangays");fetchGeo(paths);return tw?(G.data["/cities/"+tw.code+"/barangays"]||[]).map(b=>b.name):[]}
-function addr(){const a=P.addr,A=AR(),hints=brgyHints(a),fee=a.city?` · Delivery fee <b>${peso(townFee(a.city))}</b>`:"";
+/* Custom address: any place the customer writes (outside the municipality list). Flat fee; the server sets the same amount. */
+const CUSTOM_FEE=150;
+function custTog(){const a=P.addr;return `<label class="fld" style="margin:10px 0 0"><input type="checkbox" ${a.custom?"checked":""} onchange="setCustom(this.checked)"> My address isn’t in the list (delivery fee ${peso(CUSTOM_FEE)})</label>`}
+function setCustom(v){P.addr.custom=!!v;save();draw()}
+function addrCustom(){const a=P.addr;return `<div class="pn"><h3>Delivery location</h3><p class="area">${ic("pin")}<span>Type your full address. A flat delivery fee of <b>${peso(CUSTOM_FEE)}</b> applies.</span></p>${custTog()}<label style="margin-top:12px">Your full address<textarea rows="3" maxlength="300" placeholder="House no., street, barangay, town, province, postal code" oninput="P.addr.customText=this.value;save()">${esc(a.customText||"")}</textarea></label><p class="geo-s">Delivering to a custom address · ${peso(CUSTOM_FEE)}</p></div>`}
+function addr(){if(P.addr.custom)return addrCustom();return addrList()}
+function addrList(){const a=P.addr,A=AR(),hints=brgyHints(a),fee=a.city?` · Delivery fee <b>${peso(townFee(a.city))}</b>`:"";
 return `<div class="pn"><h3>Delivery location</h3>
 <p class="area">${ic("pin")}<span>We deliver within <b>${esc(A.province)}</b> only. Choose your municipality to see the delivery fee.</span></p>
-<div id="mapslot" class="mapslot"></div><p class="pinhint" id="pinhint">${pinHint()}</p>
+${custTog()}<div id="mapslot" class="mapslot"></div><p class="pinhint" id="pinhint">${pinHint()}</p>
 ${LOCATE_OK?`<button type="button" class="g" onclick="locate()">${ic("pin")}Use my current location</button>`:""}
 <label class="fa-box">Type your full address<textarea id="fa" rows="2" oninput="faType(this.value)" placeholder="Any format: street, barangay, town, postal code, in any order">${esc(FA.txt)}</textarea></label>
 <p class="geo-s" id="fast">${esc(FA.msg)}</p>

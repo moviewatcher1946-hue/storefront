@@ -8,6 +8,7 @@ const { AREA, townOf, coord, site } = require("../lib/shop");
 const { O } = require("../lib/mappers");
 
 const router = express.Router();
+const CUSTOM_FEE = 150; /* must match CUSTOM_FEE in public/js/04.js */
 
 /* favorites */
 router.post("/api/favorites/:id", need(), wrap(async (q, s) => {
@@ -31,7 +32,13 @@ router.post("/api/orders", lim(30), need(), wrap(async (q, s) => {
   if (!/^[0-9+\-\s()]{7,20}$/.test(phone)) throw bad("Enter a valid mobile number");
   if (!PAY[m].includes(b.pay)) throw bad("Choose a payment method");
   let addr = null, pickup = "", fee = 0;
-  if (m == "delivery") {
+  if (m == "delivery" && b.addr && b.addr.custom) {
+    /* custom address: any place the customer writes, flat fee */
+    const text = str(b.addr.text, 300);
+    if (text.length < 10) throw bad("Type your full delivery address (at least 10 characters)");
+    fee = CUSTOM_FEE;
+    addr = { region: "", prov: "", city: "Custom address", brgy: "", street: text, zip: "", country: "Philippines", custom: true };
+  } else if (m == "delivery") {
     const a = b.addr || {};
     const town = townOf(str(a.city, 60));
     if (!town) throw bad("Choose your municipality in " + AREA.province);
@@ -89,7 +96,7 @@ router.post("/api/orders/:id/cancel", need(), wrap(async (q, s) => {
     await c.query("begin");
     const o = (await c.query("select * from orders where id=$1 and user_id=$2 for update", [q.params.id | 0, q.u.id])).rows[0];
     if (!o) throw bad("Not found", 404);
-    if (!["Awaiting payment", "Pending"].includes(o.status)) throw bad("This order can no longer be cancelled. Please contact the shop.");
+    if (["Awaiting payment", "Pending"].indexOf(o.status) < 0) throw bad("This order can no longer be cancelled. Please contact the shop.");
     await restock(c, o.items);
     const r = await c.query("update orders set status='Cancelled' where id=$1 returning *", [o.id]);
     await c.query("commit");
