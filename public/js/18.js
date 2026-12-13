@@ -9,8 +9,22 @@ return `<div class="pn"><h3>Delivery fees</h3><label class="fld" style="margin:0
 <div class="pn"><h3>Pickup</h3><div class="two2">${pt("name","Pickup place","e.g. Our school booth")}${pt("hours","Pickup hours","e.g. Mon–Fri, 12–1 PM")}</div>${pt("addr","Pickup address")}</div><p class="hint">Changes here save by themselves.</p>`}
 const adBackup=()=>`<div class="pn"><h3>Backup</h3><p class="hint">Download a copy of your products, orders and settings. Keep it somewhere safe, like your email or a drive.</p><button type="button" onclick="bk()">${ic("dl")}Download backup</button></div>`;
 
+/* ---------- limited sale: start and stop. The server works out the countdown; the shop shows it from the server's clock. ---------- */
+function saleTog(id){AD.saleIds=AD.saleIds||[];const i=AD.saleIds.indexOf(id);i<0?AD.saleIds.push(id):AD.saleIds.splice(i,1);draw()}
+async function saleStart(){const body={label:AD.saleLabel||"Limited sale",percentOff:+(AD.salePct||10),durationMin:+(AD.saleDur||60),atZero:AD.saleZero=="repeat"?"repeat":"end",productIds:AD.saleIds||[]};
+try{await api("/admin/sale/start",{method:"POST",body});await load();toast("Sale started");draw()}catch(e){}}
+async function saleStop(){try{await api("/admin/sale/stop",{method:"POST"});await load();toast("Sale stopped");draw()}catch(e){}}
+function adSale(){const s=V.sale,live=!!s,pick=AD.saleIds||[],shown=V.prods.filter(p=>!p.arch);
+return `<div class="pn"><h3>Limited sale</h3><p class="hint">${live?`Running: ${esc(s.label||"Limited sale")} · ${s.percentOff}% off · ends ${esc(new Date(s.endsAt).toLocaleString("en-PH"))}`:"No sale is running."}</p>
+<label class="fld">Name shoppers see<input maxlength="80" value="${esc(AD.saleLabel||"Limited sale")}" oninput="AD.saleLabel=this.value"></label>
+<div class="two2"><label class="fld">Percent off (1–90)<input type="number" min="1" max="90" value="${AD.salePct||10}" oninput="AD.salePct=this.value"></label>
+<label class="fld">Lasts (minutes, up to 10080)<input type="number" min="1" max="10080" value="${AD.saleDur||60}" oninput="AD.saleDur=this.value"></label></div>
+<label class="fld">When the timer hits zero<select onchange="AD.saleZero=this.value"><option value="end" ${AD.saleZero!="repeat"?"selected":""}>End the sale</option><option value="repeat" ${AD.saleZero=="repeat"?"selected":""}>Start it again</option></select></label>
+<p class="hint">Products in this sale</p><div class="chips">${shown.map(p=>`<button type="button" class="chip${pick.includes(p.id)?" on":""}" onclick="saleTog(${p.id})">${esc(p.name)}</button>`).join("")||'<span class="hint">Add products first.</span>'}</div>
+<div class="af"><button type="button" onclick="saleStart()">Start sale</button>${live?'<button type="button" class="g" onclick="saleStop()">Stop sale</button>':""}</div></div>`}
+
 /* ---------- the page ---------- */
-const adSettings=()=>{const sub=AD.sub||"look";return `<div class="chips">${[["look","Store look"],["ship","Delivery & pickup"],["backup","Backup"]].map(([k,l])=>`<button type="button" class="chip${sub==k?" on":""}" onclick="AD.sub='${k}';AD.fx=1;draw()">${l}</button>`).join("")}</div>${sub=="ship"?adShip():sub=="backup"?adBackup():adLook()}`};
+const adSettings=()=>{const sub=AD.sub||"look";return `<div class="chips">${[["look","Store look"],["ship","Delivery & pickup"],["sale","Limited sale"],["backup","Backup"]].map(([k,l])=>`<button type="button" class="chip${sub==k?" on":""}" onclick="AD.sub='${k}';AD.fx=1;draw()">${l}</button>`).join("")}</div>${sub=="ship"?adShip():sub=="sale"?adSale():sub=="backup"?adBackup():adLook()}`};
 function admin(){if(!isA())return '<div class="pn" style="text-align:center">Admin access only. Use Sign in with a Google account listed as admin.</div>';
 const AL=adReady()?V.orders:[],todo=AL.filter(o=>grp(o)=="todo").length,going=AL.filter(o=>grp(o)=="going").length,low=cntP("low"),sales=AL.filter(o=>o.status!="Cancelled").reduce((a,o)=>a+o.total,0),
 c=(n,l,cls,on)=>on?`<button type="button" class="stat ${cls}" onclick="${on}"><b>${n}</b><span>${l}</span></button>`:`<div class="stat"><b>${n}</b><span>${l}</span></div>`,
