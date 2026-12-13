@@ -3,12 +3,13 @@
 
    What is cached, and how
    - the page (/)              network first (so updates arrive), saved copy when offline
+   - scripts and styles        newest copy first; saved copy only when offline or slow
    - logos / icons / fonts     show the saved copy instantly, refresh it in the background
    - product photos            saved for good: their URL changes (?v=) whenever a product is edited
    - catalogue (/api/bootstrap, /api/products/:id)
                                network first (3 s), saved copy when offline or slow; kept separately per signed-in person
    - everything else (orders, checkout, admin writes, sign-in)  never cached */
-const VERSION = "v11";
+const VERSION = "v12";
 const SHELL = "shell-" + VERSION, ASSETS = "assets-" + VERSION, API = "api-" + VERSION;
 const KEEP = [SHELL, ASSETS, API];
 const SHELL_URLS = ["/", "/brand/emblem.png", "/brand/wide.png", "/gcash-qr.svg", "/cod.svg"];
@@ -93,6 +94,9 @@ self.addEventListener("fetch", e => {
   }
 
   if (url.pathname === "/sw.js") return;
+
+  /* scripts and styles: newest copy first, so a deploy shows at once; the saved copy is used only when offline or slow */
+  if (/\.(js|css)$/.test(url.pathname)) return e.respondWith(networkFirst(e, req, ASSETS, 3000));
 
   if (url.pathname.startsWith("/api/")) {
     if (url.pathname.startsWith("/api/img/")) return e.respondWith(cacheFirst(e, ASSETS));
