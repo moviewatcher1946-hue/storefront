@@ -9,6 +9,7 @@ const edVAdd=()=>{AE.vars.push(blankV());edRe();const n=[...$("sheet").querySele
 const edVMany=async el=>{for(const f of [...el.files]){const nm=f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").trim().slice(0,40);AE.vars.push(blankV(nm.charAt(0).toUpperCase()+nm.slice(1),await shrink(f,1200)))}edRe()};
 const edVDel=i=>{if(!AE.vars[i].name&&!AE.vars[i].imageUrl||confirm("Remove this variation?")){AE.vars.splice(i,1);edRe()}};
 const edSize=z=>{const i=AE.sizes.indexOf(z);if(i<0)AE.sizes.push(z);else{AE.sizes.splice(i,1);delete AE.sizeImages[z]}edRe()};
+const edSizePrice=(z,v)=>{AE.sizePrices=AE.sizePrices||{};if(v==="")delete AE.sizePrices[z];else AE.sizePrices[z]=v};
 const edSizeAt=i=>{delete AE.sizeImages[AE.sizes[i]];AE.sizes.splice(i,1);edRe()};
 const edSzImg=async(el,i)=>{const f=el.files[0];if(!f)return;AE.sizeImages[AE.sizes[i]]=await shrink(f,1200);edRe()};
 const edSzDel=i=>{delete AE.sizeImages[AE.sizes[i]];edRe()};
@@ -17,7 +18,7 @@ function edValidate(){const a=AE;if(!a.name.trim())return"Please give the produc
 if(a.stock===""||isNaN(+a.stock)||+a.stock<0)return"Please enter how many are in stock (0 if sold out).";
 const seen=new Set();for(const [i,v] of a.vars.entries()){const n=v.name.trim().toLowerCase();if(!n)return`Variation ${i+1} needs a name.`;if(seen.has(n))return`Two variations are called “${v.name.trim()}”. Give each its own name.`;seen.add(n)}return""}
 async function edSave(){const e=edValidate();if(e){AE.err=e;renderEd();return}
-AE.err="";AE.busy=1;renderEd();const a=AE,body={name:a.name.trim(),cat:a.cat.trim(),price:+a.price,was:+a.was||0,stock:Math.max(0,Math.floor(+a.stock)),desc:a.desc,img:a.img,gallery:a.gallery,sizes:sortSizes(a.sizes),sizeImages:Object.fromEntries(Object.entries(a.sizeImages).filter(([k,v])=>v&&a.sizes.includes(k))),
+AE.err="";AE.busy=1;renderEd();const a=AE,body={name:a.name.trim(),cat:a.cat.trim(),price:+a.price,was:+a.was||0,stock:Math.max(0,Math.floor(+a.stock)),desc:a.desc,img:a.img,gallery:a.gallery,sizes:sortSizes(a.sizes),sizePrices:Object.fromEntries(Object.entries(a.sizePrices||{}).filter(([k,v])=>a.sizes.includes(k)&&v!==""&&v!=null&&Number.isFinite(+v)).map(([k,v])=>[k,+v])),sizeImages:Object.fromEntries(Object.entries(a.sizeImages).filter(([k,v])=>v&&a.sizes.includes(k))),
 variations:a.vars.map(v=>({id:v.id,name:v.name.trim(),colorHex:v.imageUrl?"":v.colorHex||"",imageUrl:v.imageUrl,priceModifier:+v.priceModifier||0,stockCount:v.stockCount===""||v.stockCount==null?null:Math.max(0,Math.floor(+v.stockCount))}))};
 try{if(a.id){const p=await api("/admin/products/"+a.id,{method:"PATCH",body});delete PD[a.id];delete PL[a.id];const t=V.prods.find(x=>x.id==a.id);t?Object.assign(t,p):V.prods.unshift(p)}else V.prods.unshift(await api("/admin/products",{method:"POST",body}));
 edClose(1);draw();toast("Product saved")}catch(err){if(AE){AE.busy=0;AE.err=err.message||"Could not save. Please try again.";renderEd()}}}
