@@ -66,7 +66,7 @@ router.post("/api/orders", lim(30), need(), wrap(async (q, s) => {
     for (const it of items) {
       if (!it || typeof it != "object") throw bad("Bad item");
       const id = it.id | 0, n = Math.min(99, int(it.n)); if (!n) throw bad("Bad quantity");
-      const p = (await c.query("select name,price,stock,arch,vars,variations,sizes,size_prices from products where id=$1 for update", [id])).rows[0];
+      const p = (await c.query("select name,descr,price,stock,arch,vars,variations,sizes,size_prices from products where id=$1 for update", [id])).rows[0];
       if (!p || p.arch) throw bad("An item in your cart is no longer available");
       if (p.stock < n) throw bad(p.name + " is sold out or has too little stock");
       const vs = VR(p), sizes = Array.isArray(p.sizes) ? p.sizes : [];
@@ -87,7 +87,9 @@ router.post("/api/orders", lim(30), need(), wrap(async (q, s) => {
       const rawPrice = discounted + (v ? v.priceModifier : 0);
       if (rawPrice < 0) throw bad(p.name + " has an invalid option price");
       const price = num(rawPrice);
-      lines.push({ id, name: p.name, v: v ? v.name : "", vid: v ? v.id : "", size, n, price }); sub += price * n;
+      /* the description is copied onto the order so the receipt keeps it even if the product is edited later */
+      const descr = String(p.descr || "").replace(/\s+/g, " ").trim().slice(0, 300);
+      lines.push({ id, name: p.name, descr, v: v ? v.name : "", vid: v ? v.id : "", size, n, price }); sub += price * n;
     }
     sub = num(sub);
     const r = await c.query(

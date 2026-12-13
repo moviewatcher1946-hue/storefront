@@ -26,7 +26,8 @@ router.get("/api/orders/:id/receipt", need(), lim(60), wrap(async (q, s) => {
 
 function receiptPage(shop, o, url) {
   const addr = o.method == "delivery" && o.addr ? [o.addr.street, o.addr.brgy, o.addr.city, o.addr.prov].filter(Boolean).map(esc).join(", ") : "";
-  const rows = (o.items || []).map(i => `<tr><td>${esc(i.name)}${i.v ? `<br><small>Option: ${esc(i.v)}</small>` : ""}${i.size ? `<br><small>Size: ${esc(i.size)}</small>` : ""}</td><td class="r">${Number(i.n) || 0}</td><td class="r">${money(i.price)}</td><td class="r">${money(i.price * i.n)}</td></tr>`).join("");
+  /* the product spec is the description saved on the order at checkout, so it stays the same even if the product is edited later */
+  const rows = (o.items || []).map(i => `<tr><td>${esc(i.name)}${i.v ? `<br><small>Option: ${esc(i.v)}</small>` : ""}${i.size ? `<br><small>Size: ${esc(i.size)}</small>` : ""}${i.descr ? `<br><small>${esc(i.descr)}</small>` : ""}</td><td class="r">${Number(i.n) || 0}</td><td class="r">${money(i.price)}</td><td class="r">${money(i.price * i.n)}</td></tr>`).join("");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receipt #${o.id}</title>
 <style>body{font-family:system-ui,sans-serif;color:#222;max-width:620px;margin:24px auto;padding:0 16px}h1{font-size:20px;margin:0}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{padding:8px 4px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}.r{text-align:right}.ok{background:#e8f6ea;color:#1e6b30;padding:8px 12px;border-radius:8px;margin-top:12px}#qr{margin-top:16px;max-width:200px}small{color:#666}</style></head><body>
 <h1>${esc(shop)}</h1><small>Official receipt</small>
