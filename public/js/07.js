@@ -1,10 +1,18 @@
+/* store banner: the text and on/off come from the admin. Closing it hides it in this browser only;
+   a changed message has a new key, so it shows again. Nothing is positioned over other layers. */
+const bannerKey=s=>{let h=0;for(const c of String(s||""))h=(h*31+c.charCodeAt(0))|0;return "bn-"+(h>>>0).toString(36)};
+function promoBanner(){const s=V.set||{},t=String(s.bannerText||"").trim();if(!s.bannerOn||!t)return "";
+const k=bannerKey(t);let seen=null;try{seen=localStorage.getItem("banner-dismissed")}catch(e){}
+if(seen===k)return "";
+return `<div id="sbanner" role="status" style="display:flex;align-items:center;gap:12px;padding:10px 14px;margin:0 0 14px;background:var(--plum);color:#fff;border-radius:10px"><span style="flex:1">${esc(t)}</span><button type="button" aria-label="Close banner" onclick="dismissBanner('${k}')" style="background:transparent;color:inherit;border:0;font-size:20px;line-height:1;cursor:pointer;padding:0 6px">\u00d7</button></div>`}
+function dismissBanner(k){try{localStorage.setItem("banner-dismissed",k)}catch(e){}const b=$("sbanner");if(b)b.remove()}
 function shop(){const q=S.q.toLowerCase(),A=V.prods.filter(p=>!p.arch),adm=isA(),s=V.set,grouped=!S.cat&&!q,
 L=A.filter(p=>(!q||(p.name+p.cat).toLowerCase().includes(q))&&(!S.cat||p.cat==S.cat)&&(!S.max||p.price<=+S.max)),
 cats=[...new Set(A.map(p=>p.cat).filter(Boolean))],deals=L.filter(p=>p.was>p.price),pick=A.filter(p=>(p.favs||0)+(p.sold||0)>0).sort((a,b)=>((b.sold||0)+(b.favs||0))-((a.sold||0)+(a.favs||0))).slice(0,8),rec=(P.recent||[]).map(id=>A.find(p=>p.id==id)).filter(Boolean)[0],
 side=(t,p)=>`<h3>${t}</h3>${p?`<a class="box" href="#product/${p.id}" aria-label="Open ${esc(p.name)}">`:'<div class="box">'}<div class="im">${p&&p.img?`<img loading="lazy" src="${esc(p.img)}" alt="">`:""}</div>${p?`<small>${esc(p.name)}</small>`:'<small class="mute">Items you view appear here</small>'}${p?"</a>":"</div>"}`;
 $("sg").innerHTML=A.map(p=>`<option value="${esc(p.name)}">`).join("");
 const pr=s.promos||[],hl=esc(s.headline||"Welcome"),faq=q&&/ship|deliver|pick|pay|gcash|cod|return/.test(q)?'<div class="pn" style="margin-top:16px">Choose delivery or pickup at checkout. Pay with GCash QR, cash on delivery, or pay at pickup. Fees show before you order.</div>':"";
-return `<div class="home"><div class="box cats">${["",...cats].map(c=>`<a class="${S.cat==c?"on":""}" onclick="S.cat='${esc(c)}';draw()">${c?esc(c):"All products"}${ic("grid").replace(/<path[^>]*>/,'<path d="M9 6l6 6-6 6"/>')}</a>`).join("")}</div>
+return `${promoBanner()}<div class="home"><div class="box cats">${["",...cats].map(c=>`<a class="${S.cat==c?"on":""}" onclick="S.cat='${esc(c)}';draw()">${c?esc(c):"All products"}${ic("grid").replace(/<path[^>]*>/,'<path d="M9 6l6 6-6 6"/>')}</a>`).join("")}</div>
 <div><div class="hero"><div class="hc"><small>${esc(s.tagline)}</small><h1>${hl}</h1><button onclick="document.getElementById('all').scrollIntoView()">Shop now &nbsp;»</button></div>${s.banner?`<img class="bn" src="${esc(s.banner)}" alt="">`:(adm?'<div class="dz">Upload a banner image</div>':"")}${adm?chg("up(this,'banner',1600)"):""}</div>
 <div class="tiles box" style="border-top:0">${[0,1,2].map(i=>`<div class="tl${pr[i]&&(pr[i].t||pr[i].s)?"":" nt"}" style="--i:${i}">${esc(pr[i]&&pr[i].t)}<span>${esc(pr[i]&&pr[i].s)}</span>${pr[i]&&pr[i].img?`<img src="${esc(pr[i].img)}" alt="" loading="lazy">`:""}${adm?`<div class="tlctl">${chg("imgT(this,"+i+")")}${pr[i]&&pr[i].img?`<button type="button" class="rmT" onclick="rmT(${i})">Remove</button>`:""}</div>`:""}</div>`).join("")}</div></div>
 <div class="side">${side("Recently Viewed",rec,"Items you view appear here")}</div></div>${faq}
