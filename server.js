@@ -21,6 +21,7 @@ app.use(require("./routes/admin"));
 app.use(require("./routes/orders"));
 app.use(require("./routes/support"));
 app.use(require("./routes/address"));
+app.use(require("./routes/receipt"));
 
 /* the page and the service worker always revalidate; logos and icons are cached for a day and refreshed in the background after that */
 app.use(express.static(path.join(__dirname, "public"), { setHeaders: (r, p) => {

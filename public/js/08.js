@@ -22,6 +22,8 @@ const CKS='<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>';
 const fmtDate=x=>{const d=new Date(x);return isNaN(d)?"":d.toLocaleDateString("en-PH",{year:"numeric",month:"short",day:"numeric"})};
 const addrLine=a=>a?[a.street,a.barangay,a.city,a.province].filter(Boolean).join(", ")||"Address not recorded":"Address not recorded";
 const addrHtml=a=>a?[a.street,[a.barangay,a.city].filter(Boolean).join(", "),[a.province,a.postalCode].filter(Boolean).join(" "),a.country,a.note?"Note: "+a.note:""].filter(Boolean).map(esc).join("<br>"):"";
+/* opens the receipt in a new tab; the tab is opened first so the browser does not block it */
+async function receiptOpen(id){const w=window.open("","_blank");try{const r=await api("/orders/"+id+"/receipt");if(w)w.location=r.url;else toast("Allow pop-ups to open your receipt")}catch(e){if(w)w.close()}}
 const ord=o=>{const st=o.orderStatus||o.status,s=STEPS[o.method],last=s.length-1,k=st=="Awaiting payment"?-1:s.indexOf(st),cx=st=="Cancelled",pk=V.set.pickup||{},pay=o.paymentMethod||o.pay,
 badge=cx?"cx":k==last?"done":"",
 track=cx?'<p class="cx">This order was cancelled.</p>':`<ol class="stepper" aria-label="Order progress">${s.map((t,j)=>{const c=j<k||(j==k&&k==last)?"done":j==k?"cur":"";return `<li class="${c}"${j==k?' aria-current="step"':""}><span class="dot">${c=="done"?CKS:""}</span>${t}</li>`}).join("")}</ol>${st=="Awaiting payment"?'<p class="cx">Waiting for our team to confirm your payment</p>':""}`,
@@ -31,4 +33,4 @@ lines=(o.items||[]).map(i=>`<div class="ln"><span>${esc(i.name)}${i.v?` <small c
 cancel=["Awaiting payment","Pending"].includes(st)?`<button class="g btn-cancel" onclick="cancelO(${o.id})" style="margin-top:10px">Cancel order</button>`:"";
 return `<div class="pn od"><div class="ob"><div><b>Order #${o.id}</b><br><small class="mute">${fmtDate(o.created)} · ${o.method=="pickup"?"Pickup":"Delivery"}</small></div><span class="badge ${badge}">${esc(st)}</span></div>${track}
 <div class="ofacts"><div>${where}</div><div><h4>Mode of payment</h4><p><b>${esc(pay||"Not recorded")}</b><br><small class="mute">${payState}</small></p></div></div>
-<div style="margin-top:12px">${lines}<div class="ln"><span>Subtotal</span><span>${peso(o.subtotal)}</span></div>${o.method=="delivery"?`<div class="ln"><span>Delivery fee</span><span>${peso(o.fee)}</span></div>`:""}<div class="ln" style="border:0"><b>Total</b><b>${peso(o.total)}</b></div></div>${cancel}</div>`};
+<div style="margin-top:12px">${lines}<div class="ln"><span>Subtotal</span><span>${peso(o.subtotal)}</span></div>${o.method=="delivery"?`<div class="ln"><span>Delivery fee</span><span>${peso(o.fee)}</span></div>`:""}<div class="ln" style="border:0"><b>Total</b><b>${peso(o.total)}</b></div></div>${cancel}${cx?"":`<button type="button" class="g" style="margin-top:10px" onclick="receiptOpen(${o.id})">View receipt</button>`}</div>`};
