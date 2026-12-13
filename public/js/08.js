@@ -22,8 +22,8 @@ const CKS='<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>';
 const fmtDate=x=>{const d=new Date(x);return isNaN(d)?"":d.toLocaleDateString("en-PH",{year:"numeric",month:"short",day:"numeric"})};
 const addrLine=a=>a?[a.street,a.barangay,a.city,a.province].filter(Boolean).join(", ")||"Address not recorded":"Address not recorded";
 const addrHtml=a=>a?[a.street,[a.barangay,a.city].filter(Boolean).join(", "),[a.province,a.postalCode].filter(Boolean).join(" "),a.country,a.note?"Note: "+a.note:""].filter(Boolean).map(esc).join("<br>"):"";
-/* opens the receipt in a new tab; the tab is opened first so the browser does not block it */
-async function receiptOpen(id){const w=window.open("","_blank");try{const r=await api("/orders/"+id+"/receipt");if(w)w.location=r.url;else toast("Allow pop-ups to open your receipt")}catch(e){if(w)w.close()}}
+/* the receipt is fetched with the sign-in token (only the customer and the seller can open it), then written into the tab that was opened for it */
+async function receiptOpen(id){const w=window.open("","_blank");try{const r=await fetch("/api/orders/"+id+"/receipt",{headers:{authorization:"Bearer "+P.token}});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Could not open the receipt")}const html=await r.text();if(!w){toast("Allow pop-ups to open your receipt");return}w.document.open();w.document.write(html);w.document.close()}catch(e){if(w)w.close();toast(e.message||"Could not open the receipt")}}
 const ord=o=>{const st=o.orderStatus||o.status,s=STEPS[o.method],last=s.length-1,k=st=="Awaiting payment"?-1:s.indexOf(st),cx=st=="Cancelled",pk=V.set.pickup||{},pay=o.paymentMethod||o.pay,
 badge=cx?"cx":k==last?"done":"",
 track=cx?'<p class="cx">This order was cancelled.</p>':`<ol class="stepper" aria-label="Order progress">${s.map((t,j)=>{const c=j<k||(j==k&&k==last)?"done":j==k?"cur":"";return `<li class="${c}"${j==k?' aria-current="step"':""}><span class="dot">${c=="done"?CKS:""}</span>${t}</li>`}).join("")}</ol>${st=="Awaiting payment"?'<p class="cx">Waiting for our team to confirm your payment</p>':""}`,
