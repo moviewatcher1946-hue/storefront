@@ -30,7 +30,6 @@ const v=vOf(p,c.vid??c.v??""),vid=v?v.id:"",size=p.hasSizes&&p.availableSizes.in
 h?h.n=Math.min(99,h.n+n):out.push({k,id:c.id,vid,size,n})}P.cart=out}
 /* offline + caching: the service worker keeps the shop usable without a connection (see sw.js) */
 const swClear=()=>{try{navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({type:"clear-private"})}catch(e){}};
-if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 {const off=()=>{const b=$("offline");if(b)b.hidden=navigator.onLine};addEventListener("offline",off);addEventListener("online",()=>{off();load().then(()=>draw()).catch(()=>{});if(MP.failed)mountMap()});addEventListener("DOMContentLoaded",off)}
 const ek=k=>encodeURIComponent(k).replace(/'/g,"%27");
 /* locations: fetched once per list, cached by the server too */
