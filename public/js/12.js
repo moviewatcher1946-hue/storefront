@@ -12,9 +12,11 @@ function adCancel(id,b){if(confirm("Cancel order #"+id+"? The items go back into
 
 /* ---------- products ---------- */
 const cntP=k=>k=="all"?V.prods.length:k=="low"?V.prods.filter(p=>!p.arch&&p.stock<=LOW).length:V.prods.filter(p=>p.arch).length;
+/* the admin row shows every size with its price, so it matches what the shop shows (a size without its own price shows the base price) */
+const adPrices=p=>{const f=sizeFrom(p);return f?"Sizes: "+f.list.map(([s,x])=>esc(s)+" "+peso(x)).join(" · "):peso(p.price)};
 const adRow=p=>{const nv=(p.variations||[]).length,ns=(p.sizes||[]).length;
 return `<article class="arow${p.arch?" off":""}"><div class="at">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:ic("cam")}</div>
-<div class="am"><b>${esc(p.name)}</b><small>${esc(p.cat||"No category")} · ${peso(p.price)}${p.was>p.price?` <s>${peso(p.was)}</s>`:""}</small><small>${nv?nv+(nv>1?" variations":" variation"):"No variations"} · ${ns?ns+(ns>1?" sizes":" size"):"No sizes"}</small>
+<div class="am"><b>${esc(p.name)}</b><small>${esc(p.cat||"No category")} · ${adPrices(p)}${p.was>p.price?` <s>${peso(p.was)}</s>`:""}</small><small>${nv?nv+(nv>1?" variations":" variation"):"No variations"} · ${ns?ns+(ns>1?" sizes":" size"):"No sizes"}</small>
 <span>${p.stock<=0?'<span class="badge cx">Sold out</span>':p.stock<=LOW?`<span class="badge">Only ${p.stock} left</span>`:""}${p.arch?' <span class="badge">Hidden from shop</span>':""}</span></div>
 <label class="qs">Stock<input type="number" inputmode="numeric" min="0" value="${p.stock}" onchange="adStock(${p.id},this)"></label>
 <div class="aa"><button type="button" onclick="edOpen(${p.id})">Edit</button><label class="sw2" title="Show this product in the shop"><input type="checkbox" ${p.arch?"":"checked"} onchange="adShow(${p.id},this.checked)"><i></i><span>${p.arch?"Hidden":"Visible"}</span></label></div></article>`};
