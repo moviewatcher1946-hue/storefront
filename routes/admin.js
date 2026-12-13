@@ -5,6 +5,7 @@ const { db } = require("../lib/db");
 const { need } = require("../lib/auth");
 const { AI_KEY, AI_MODEL, ST } = require("../lib/config");
 const { site, cleanSettings } = require("../lib/shop");
+const { readSale, saleNow } = require("../lib/sale");
 const { P, O, SUP } = require("../lib/mappers");
 
 const router = express.Router();
@@ -15,6 +16,23 @@ const F = { size_prices: v => JSON.stringify(cleanSizePrices(v)), size_images: v
 router.put("/api/admin/settings", need(1), wrap(async (q, s) => {
   const b = q.body; if (!b || typeof b != "object" || Array.isArray(b)) throw bad("Bad settings");
   await db.query("insert into settings(k,v) values('site',$1) on conflict(k) do update set v=excluded.v", [JSON.stringify(cleanSettings(b))]);
+  s.json({ ok: 1 });
+}));
+
+/* timed sale: the end time is set here, when the admin starts it. percentOff 1-90, length 1 minute to 7 days */
+router.post("/api/admin/sale/start", need(1), wrap(async (q, s) => {
+  const b = q.body || {}, pct = Math.floor(+b.percentOff), dur = Math.floor(+b.durationMin);
+  if (!(pct >= 1 && pct <= 90)) throw bad("Percent off must be between 1 and 90");
+  if (!(dur >= 1 && dur <= 10080)) throw bad("The sale must last between 1 minute and 7 days");
+  const ids = [...new Set((Array.isArray(b.productIds) ? b.productIds : []).map(x => x | 0).filter(x => x > 0))].slice(0, 200);
+  if (!ids.length) throw bad("Choose at least one product for the sale");
+  const sale = { on: true, label: str(b.label, 80), percentOff: pct, durationMin: dur, atZero: b.atZero === "repeat" ? "repeat" : "end", productIds: ids, endsAt: new Date(Date.now() + dur * 60000).toISOString() };
+  await db.query("insert into settings(k,v) values('sale',$1) on conflict(k) do update set v=excluded.v", [JSON.stringify(sale)]);
+  s.json(saleNow(sale));
+}));
+router.post("/api/admin/sale/stop", need(1), wrap(async (q, s) => {
+  const cur = (await readSale()) || {};
+  await db.query("insert into settings(k,v) values('sale',$1) on conflict(k) do update set v=excluded.v", [JSON.stringify({ ...cur, on: false })]);
   s.json({ ok: 1 });
 }));
 

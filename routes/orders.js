@@ -6,6 +6,7 @@ const { need } = require("../lib/auth");
 const { PAY } = require("../lib/config");
 const { AREA, townOf, coord, site } = require("../lib/shop");
 const { O } = require("../lib/mappers");
+const { readSale, saleNow } = require("../lib/sale");
 
 const router = express.Router();
 const CUSTOM_FEE = 150; /* must match CUSTOM_FEE in public/js/04.js */
@@ -60,6 +61,7 @@ router.post("/api/orders", lim(30), need(), wrap(async (q, s) => {
   const c = await db.connect();
   try {
     await c.query("begin");
+    const sale = saleNow(await readSale()); /* worked out from the stored end time, never from the browser */
     const items = [...b.items].sort((x, y) => ((x && x.id) | 0) - ((y && y.id) | 0)); let sub = 0; const lines = [];
     for (const it of items) {
       if (!it || typeof it != "object") throw bad("Bad item");
@@ -77,10 +79,12 @@ router.post("/api/orders", lim(30), need(), wrap(async (q, s) => {
       if (sizes.length) { size = str(it.size, 40); if (!sizes.includes(size)) throw bad("Pick a size for " + p.name); }
       const upd = v && v.stockCount != null ? vs.map(x => x === v ? { ...x, stockCount: x.stockCount - n } : x) : null;
       await c.query("update products set stock=stock-$2" + (upd ? ",variations=$3" : "") + " where id=$1", upd ? [id, n, JSON.stringify(upd)] : [id, n]);
-      /* price always comes from the database, never from the browser: a size price replaces the base price, a variation modifier stacks on top */
+      /* price always comes from the database, never from the browser: a size price replaces the base price, the sale discount applies to that, a variation modifier stacks on top */
       const sp = size && p.size_prices ? p.size_prices[size] : undefined;
       const base = sp != null && sp !== "" && Number.isFinite(Number(sp)) ? Number(sp) : Number(p.price);
-      const rawPrice = base + (v ? v.priceModifier : 0);
+      const onSale = sale && sale.ids.includes(id) ? sale.pct : 0;
+      const discounted = onSale ? num(base * (100 - onSale) / 100) : base;
+      const rawPrice = discounted + (v ? v.priceModifier : 0);
       if (rawPrice < 0) throw bad(p.name + " has an invalid option price");
       const price = num(rawPrice);
       lines.push({ id, name: p.name, v: v ? v.name : "", vid: v ? v.id : "", size, n, price }); sub += price * n;

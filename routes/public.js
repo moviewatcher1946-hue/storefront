@@ -6,16 +6,20 @@ const { who } = require("../lib/auth");
 const { GID } = require("../lib/config");
 const { AREA, site, geo, pick } = require("../lib/shop");
 const { LIGHT, P } = require("../lib/mappers");
+const { readSale, saleNow } = require("../lib/sale");
 
 const router = express.Router();
 router.get("/healthz", (q, s) => s.send("ok"));
+/* the browser measures its clock offset against this, once per visit and then every few minutes */
+router.get("/api/time", (q, s) => s.set("Cache-Control", "no-store").json({ now: Date.now() }));
 
 router.get("/api/bootstrap", wrap(async (q, s) => {
   const u = await who(q), st = await site(), adm = u && u.role == "admin";
   await db.query("insert into settings(k,v) values('views','1') on conflict(k) do update set v=to_jsonb((settings.v#>>'{}')::int+1)");
   const pr = await db.query("select " + LIGHT(adm) + ", (select count(*) from favorites f where f.product_id=p.id)::int as favs, coalesce((select sum((i->>'n')::int) from orders o, jsonb_array_elements(o.items) i where o.status<>'Cancelled' and (i->>'id')::int=p.id),0)::int as sold from products p " + (adm ? "" : "where not p.arch ") + "order by p.id desc");
   const brand = { logo: "/brand/emblem.png", logoClear: "/brand/emblem.png", logoWide: "/brand/wide.png" };
-  const out = { set: { ...brand, ...st }, fees: st.fees || {}, defaultFee: st.defaultFee ?? 100, area: AREA, gid: GID, user: u && { name: u.name, role: u.role }, prods: pr.rows.map(r => P(r, adm)) };
+  const sale = saleNow(await readSale());
+  const out = { set: { ...brand, ...st }, fees: st.fees || {}, defaultFee: st.defaultFee ?? 100, area: AREA, gid: GID, user: u && { name: u.name, role: u.role }, prods: pr.rows.map(r => P(r, adm)), sale: sale && { ...sale, serverNow: Date.now() } };
   if (u) out.favs = (await db.query("select product_id from favorites where user_id=$1", [u.id])).rows.map(r => r.product_id);
   if (adm) out.views = (await db.query("select v from settings where k='views'")).rows[0]?.v;
   s.set({ "Cache-Control": "private, no-cache", Vary: "Authorization" }).json(out); /* ETag + no-cache = the browser asks, the server answers 304 when nothing changed */
