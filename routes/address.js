@@ -10,8 +10,11 @@ const words = s => String(s || "").toLowerCase().split(/[^a-z0-9]+/).filter(Bool
 
 /* every word in the answer must appear in the typed text, so the AI cannot add anything */
 const onlyTyped = (value, typedWords) => {
-  const w = words(value);
-  return w.length && w.every(x => typedWords.has(x)) ? String(value).trim() : "";
+  /* keep each piece only if all of its words were typed; a made-up label (e.g. "Brgy") is dropped, the rest stays */
+  return String(value).split(/[\s,]+/).filter(piece => {
+    const w = words(piece);
+    return w.length && w.every(x => typedWords.has(x));
+  }).join(" ");
 };
 
 router.post("/api/address/parse", lim(30), wrap(async (q, s) => {
