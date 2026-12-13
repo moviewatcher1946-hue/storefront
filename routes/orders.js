@@ -9,16 +9,6 @@ const { O } = require("../lib/mappers");
 const { readSale, saleNow } = require("../lib/sale");
 
 const router = express.Router();
-const CUSTOM_FEE = 150; /* must match CUSTOM_FEE in public/js/04.js */
-/* the same rules for the Validate button and for placing the order (the server checks again, it never trusts the browser) */
-function checkCustomAddress(raw) {
-  const text = str(raw, 300).replace(/\s+/g, " ");
-  if (text.length < 10) throw bad("Type your full delivery address (at least 10 characters)");
-  if (text.split(" ").filter(w => /[a-z\u00f1]/i.test(w)).length < 3) throw bad("Include the house or street, barangay and town");
-  if (!/[a-z\u00f1]{3,}/i.test(text)) throw bad("That does not look like an address");
-  return text;
-}
-router.post("/api/address/validate", lim(60), wrap(async (q, s) => s.json({ ok: 1, text: checkCustomAddress((q.body || {}).text) })));
 
 /* favorites */
 router.post("/api/favorites/:id", need(), wrap(async (q, s) => {
@@ -42,12 +32,7 @@ router.post("/api/orders", lim(30), need(), wrap(async (q, s) => {
   if (!/^[0-9+\-\s()]{7,20}$/.test(phone)) throw bad("Enter a valid mobile number");
   if (!PAY[m].includes(b.pay)) throw bad("Choose a payment method");
   let addr = null, pickup = "", fee = 0;
-  if (m == "delivery" && b.addr && b.addr.custom) {
-    /* custom address: any place the customer writes, flat fee */
-    const text = checkCustomAddress(b.addr.text);
-    fee = CUSTOM_FEE;
-    addr = { region: "", prov: "", city: "Custom address", brgy: "", street: text, zip: "", country: "Philippines", custom: true };
-  } else if (m == "delivery") {
+  if (m == "delivery") {
     const a = b.addr || {};
     const town = townOf(str(a.city, 60));
     if (!town) throw bad("Choose your municipality in " + AREA.province);

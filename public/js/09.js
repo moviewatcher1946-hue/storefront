@@ -20,7 +20,7 @@ P.recent=[id,...(P.recent||[]).filter(x=>x!=id)].slice(0,5);c?c.n+=add:P.cart.pu
 if(add<n)toast("Only "+cap+" available, added "+add);else if(b&&!b.classList.contains("ok")){const t=b.innerHTML;b.classList.add("ok");b.innerHTML=CK;setTimeout(()=>{b.classList.remove("ok");b.innerHTML=t},1100)}else toast("Added to cart")}
 const add=(id,b)=>cartAdd(id,"","",1,b);
 function qty(k,d){k=decodeURIComponent(k);const c=P.cart.find(x=>x.k==k);if(!c)return;if(d>0){const p=V.prods.find(x=>x.id==c.id);if(p&&c.n+d>room(p,c.vid,k))return toast("No more stock available")}c.n+=d;if(c.n<=0)P.cart=P.cart.filter(x=>x!=c);save();theme();draw()}
-const fee=()=>P.m=="delivery"&&P.addr.custom?CUSTOM_FEE:P.m=="delivery"&&P.addr.city?townFee(P.addr.city):0;
+const fee=()=>P.m=="delivery"&&P.addr.city?townFee(P.addr.city):0;
 function slots(){const o=[],n=new Date;for(let d=0;d<4;d++)for(const h of[10,13,16]){const t=new Date(n);t.setDate(n.getDate()+d);t.setHours(h,0,0,0);if(t-n<36e5)continue;o.push(t.toLocaleDateString("en-PH",{weekday:"short",month:"short",day:"numeric"})+" · "+t.toLocaleTimeString("en-PH",{hour:"numeric",minute:"2-digit"}))}return o.slice(0,9)}
 function setM(m){P.m=m;save();const s=document.querySelector(".seg");if(s)s.dataset.v=m;setTimeout(draw,RM?0:280)}
 function cart(){const L=P.cart.map(c=>({...c,p:V.prods.find(p=>p.id==c.id)})).filter(c=>c.p),sub=L.reduce((a,c)=>a+unit(c.p,c.vid,c.size)*c.n,0);
@@ -32,4 +32,4 @@ return `<h2 class="ph">Your cart</h2><div class="two"><div><div class="pn">${L.m
 ${dl?addr():`<div class="pn"><h3>Pickup</h3><p style="margin:0 0 12px"><b>${esc(pk.name||"Our store")}</b><br>${esc(pk.addr||"Address coming soon")}<br><small>${esc(pk.hours)}</small></p><label class="lb">Pickup time<select id="pk" onchange="P.pk=this.value;save()">${sl.map(s=>`<option ${s==P.pk?"selected":""}>${s}</option>`).join("")}</select></label></div>`}
 <label class="lb pn" style="display:grid">Note to seller (optional)<textarea style="width:100%" onchange="P.note=this.value;save()">${esc(P.note)}</textarea></label></div>
 <div class="pn sum"><h3>Payment</h3><select id="pay" style="width:100%" onchange="payHint()">${PAY[P.m].map(x=>`<option>${x}</option>`).join("")}</select><div id="ph">${payHtml(PAY[P.m][0])}</div>
-<p>Subtotal ${peso(sub)}<br>${dl?"Delivery "+((P.addr.custom||P.addr.city)?peso(fee()):"choose a municipality"):"Pickup · Free"}<br><span class="tot">${peso(sub+fee())}</span></p><button id="po" onclick="order()" style="width:100%">Place order</button></div></div>`}
+<p>Subtotal ${peso(sub)}<br>${dl?"Delivery "+(P.addr.city?peso(fee()):"choose a municipality"):"Pickup · Free"}<br><span class="tot">${peso(sub+fee())}</span></p><button id="po" onclick="order()" style="width:100%">Place order</button></div></div>`}
