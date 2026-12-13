@@ -9,8 +9,9 @@ return `<div class="pn"><h3>Delivery location</h3>
 <p class="area">${ic("pin")}<span>We deliver within <b>${esc(A.province)}</b> only. Choose your municipality to see the delivery fee.</span></p>
 <div id="mapslot" class="mapslot"></div><p class="pinhint" id="pinhint">${pinHint()}</p>
 ${LOCATE_OK?`<button type="button" class="g" onclick="locate()">${ic("pin")}Use my current location</button>`:""}
-<label class="fa-box">Type your full address<textarea id="fa" rows="2" oninput="faType(this.value)" placeholder="e.g. 12 Rizal St., Brgy. Poblacion, Pinamalayan 5208">${esc(FA.txt)}</textarea></label>
+<label class="fa-box">Type your full address<textarea id="fa" rows="2" oninput="faType(this.value)" placeholder="Any format: street, barangay, town, postal code, in any order">${esc(FA.txt)}</textarea></label>
 <p class="geo-s" id="fast">${esc(FA.msg)}</p>
+<label class="fa-box">Note on where in the area (optional)<input id="fnote" maxlength="200" value="${esc(P.addr.note||"")}" placeholder="e.g. beside the chapel, blue gate, near the sari-sari store" onchange="P.addr.note=this.value.trim();save()"></label>
 <div class="row" style="margin-top:12px">
 <label class="locked">Region<select disabled aria-disabled="true" title="Fixed: we only deliver here"><option>${esc(A.region)}</option></select></label>
 <label class="locked">Province<select disabled aria-disabled="true" title="Fixed: we only deliver here"><option>${esc(A.province)}</option></select></label>

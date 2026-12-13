@@ -40,4 +40,4 @@
 #lmxdock:active{transform:scale(.96)}
 @media(min-width:721px){#lmxdock{right:24px;bottom:24px}}
 html.kbd #lmxdock{display:none}
-.fa-box{display:block}.fa-box textarea{width:100%;resize:vertical;margin-top:6px}
+.fa-box{display:grid;gap:4px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);grid-column:1/-1}.fa-box textarea,.fa-box input{width:100%;box-sizing:border-box;text-transform:none;letter-spacing:0;font-size:14px;font-weight:400;color:inherit}.fa-box textarea{min-height:72px;resize:vertical;line-height:1.4}
