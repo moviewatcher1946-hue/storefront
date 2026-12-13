@@ -7,7 +7,7 @@ async function order(){if(!P.user)return auth();if(!navigator.onLine)return toas
 if(!ct.name||!ct.phone)return toast("Add your name and mobile number");
 const nb=P.cart.find(needsOpt);if(nb){toast("Choose a size or option first");return go("product/"+nb.id)}
 const ov=P.cart.find(c=>{const p=V.prods.find(x=>x.id==c.id);return p&&c.n>room(p,c.vid,c.k)});if(ov)return toast("Please lower the quantity of items that are low on stock")
-if(dl&&a.custom&&(a.customText||"").trim().length<10)return toast("Type your full delivery address (at least 10 characters)");
+if(dl&&a.custom&&!a.customOk)return toast("Validate your delivery address first");
 if(dl&&!a.custom&&(!a.city||!a.brgy))return toast("Complete your delivery address");
 if(dl&&!a.custom&&a.lat&&a.lng&&(!inArea(+a.lat,+a.lng)||(MP.rg&&MP.rg.status=="outside")))return toast("Your map pin is outside "+AR().province+". Move it or remove it.");
 const body={items:P.cart.map(c=>({id:c.id,vid:c.vid,size:c.size,n:c.n})),method:P.m,pay:$("pay").value,name:ct.name,phone:ct.phone,note:P.note,addr:dl?(a.custom?{custom:true,text:(a.customText||"").trim()}:a):null,pickup:dl?"":($("pk")?$("pk").value:"")};
