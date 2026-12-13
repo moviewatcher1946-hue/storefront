@@ -26,7 +26,9 @@ app.use(require("./routes/receipt"));
 /* the page and the service worker always revalidate; logos and icons are cached for a day and refreshed in the background after that */
 app.use(express.static(path.join(__dirname, "public"), { setHeaders: (r, p) => {
   const sw = /[\\/]sw\.js$/.test(p);
-  r.setHeader("Cache-Control", sw || /\.html$/.test(p) ? "no-cache" : "public, max-age=86400, stale-while-revalidate=604800");
+  /* scripts, styles, the page and the service worker are checked again on every visit (a 304 when unchanged), so a deploy shows up at once */
+  const live = sw || /\.(html|js|css)$/.test(p);
+  r.setHeader("Cache-Control", live ? "no-cache" : "public, max-age=86400, stale-while-revalidate=604800");
   if (/\.html$/.test(p)) r.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://www.gstatic.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://nominatim.openstreetmap.org https://accounts.google.com; frame-src https://accounts.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
   if (sw) r.setHeader("Service-Worker-Allowed", "/");
 } }));
