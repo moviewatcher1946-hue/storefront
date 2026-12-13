@@ -8,7 +8,9 @@ const { site, cleanSettings } = require("../lib/shop");
 const { P, O, SUP } = require("../lib/mappers");
 
 const router = express.Router();
-const F = { size_images: v => JSON.stringify(v && typeof v == "object" && !Array.isArray(v) ? cleanSizeImages(v) : {}), name: v => str(v, 120), price: num, was: num, cat: v => str(v, 60), stock: int, vars: v => JSON.stringify(arr(v)), img: v => IMG(v, "Image"), arch: v => !!v, descr: v => str(v, 2000), sizes: v => JSON.stringify(sizeList(v)), variations: v => JSON.stringify(cleanVars(v)), gallery: v => JSON.stringify((Array.isArray(v) ? v : []).slice(0, 8).map(x => IMG(x, "Gallery image")).filter(Boolean)) };
+/* size prices: { "M": 180, "L": 200 }. Only real, non-negative numbers are kept. */
+const cleanSizePrices = o => { const out = {}; if (!o || typeof o != "object" || Array.isArray(o)) return out; for (const [k, x] of Object.entries(o).slice(0, 20)) { const key = str(k, 40), n = Number(x); if (key && x !== "" && x != null && Number.isFinite(n) && n >= 0) out[key] = num(n); } return out; };
+const F = { size_prices: v => JSON.stringify(cleanSizePrices(v)), size_images: v => JSON.stringify(v && typeof v == "object" && !Array.isArray(v) ? cleanSizeImages(v) : {}), name: v => str(v, 120), price: num, was: num, cat: v => str(v, 60), stock: int, vars: v => JSON.stringify(arr(v)), img: v => IMG(v, "Image"), arch: v => !!v, descr: v => str(v, 2000), sizes: v => JSON.stringify(sizeList(v)), variations: v => JSON.stringify(cleanVars(v)), gallery: v => JSON.stringify((Array.isArray(v) ? v : []).slice(0, 8).map(x => IMG(x, "Gallery image")).filter(Boolean)) };
 
 router.put("/api/admin/settings", need(1), wrap(async (q, s) => {
   const b = q.body; if (!b || typeof b != "object" || Array.isArray(b)) throw bad("Bad settings");
@@ -20,8 +22,8 @@ router.post("/api/admin/products", need(1), wrap(async (q, s) => {
   const b = q.body; if (!str(b.name, 120) || !num(b.price)) throw bad("Name and price required");
   const vars = cleanVars(Array.isArray(b.variations) ? b.variations.map(v => v && typeof v == "object" ? { ...v, imageUrl: keepOwn(v.imageUrl, null) } : v) : arr(b.vars).map(name => ({ name }))), names = vars.map(v => v.name);
   const gal = (Array.isArray(b.gallery) ? b.gallery : []).slice(0, 8).map(x => IMG(keepOwn(x, null), "Gallery image")).filter(Boolean), szs = sizeList(b.sizes);
-  const r = await db.query("insert into products(name,price,was,cat,stock,vars,img,sizes,variations,descr,gallery,size_images) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) returning *",
-    [str(b.name, 120), num(b.price), num(b.was), str(b.cat, 60), int(b.stock), JSON.stringify(names), IMG(keepOwn(b.img, null), "Image"), JSON.stringify(sizeList(b.sizes)), JSON.stringify(vars), str(b.desc, 2000), JSON.stringify(gal), JSON.stringify(sizeImgsFrom(b.sizeImages, null, szs))]);
+  const r = await db.query("insert into products(name,price,was,cat,stock,vars,img,sizes,variations,descr,gallery,size_images,size_prices) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning *",
+    [str(b.name, 120), num(b.price), num(b.was), str(b.cat, 60), int(b.stock), JSON.stringify(names), IMG(keepOwn(b.img, null), "Image"), JSON.stringify(sizeList(b.sizes)), JSON.stringify(vars), str(b.desc, 2000), JSON.stringify(gal), JSON.stringify(sizeImgsFrom(b.sizeImages, null, szs)), JSON.stringify(cleanSizePrices(b.sizePrices))]);
   s.json(P(r.rows[0], true));
 }));
 
@@ -35,6 +37,7 @@ router.patch("/api/admin/products/:id", need(1), wrap(async (q, s) => {
     if ("sizeImages" in b || "sizes" in b) /* a size that is removed loses its photo */
       b.size_images = sizeImgsFrom("sizeImages" in b ? b.sizeImages : row.size_images, row, "sizes" in b ? sizeList(b.sizes) : Array.isArray(row.sizes) ? row.sizes : []);
   }
+  if ("sizePrices" in b) b.size_prices = b.sizePrices;
   if ("variations" in b) b.vars = cleanVars(b.variations).map(v => v.name); /* keep the legacy name list in step */
   const ks = Object.keys(F).filter(k => k in b); if (!ks.length) throw bad("Nothing to change");
   const r = await db.query(`update products set ${ks.map((k, i) => k + "=$" + (i + 2)).join(",")}, rev=rev+1 where id=$1 returning *`, [q.params.id | 0, ...ks.map(k => F[k](b[k]))]);

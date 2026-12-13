@@ -64,7 +64,7 @@ router.post("/api/orders", lim(30), need(), wrap(async (q, s) => {
     for (const it of items) {
       if (!it || typeof it != "object") throw bad("Bad item");
       const id = it.id | 0, n = Math.min(99, int(it.n)); if (!n) throw bad("Bad quantity");
-      const p = (await c.query("select name,price,stock,arch,vars,variations,sizes from products where id=$1 for update", [id])).rows[0];
+      const p = (await c.query("select name,price,stock,arch,vars,variations,sizes,size_prices from products where id=$1 for update", [id])).rows[0];
       if (!p || p.arch) throw bad("An item in your cart is no longer available");
       if (p.stock < n) throw bad(p.name + " is sold out or has too little stock");
       const vs = VR(p), sizes = Array.isArray(p.sizes) ? p.sizes : [];
@@ -77,7 +77,10 @@ router.post("/api/orders", lim(30), need(), wrap(async (q, s) => {
       if (sizes.length) { size = str(it.size, 40); if (!sizes.includes(size)) throw bad("Pick a size for " + p.name); }
       const upd = v && v.stockCount != null ? vs.map(x => x === v ? { ...x, stockCount: x.stockCount - n } : x) : null;
       await c.query("update products set stock=stock-$2" + (upd ? ",variations=$3" : "") + " where id=$1", upd ? [id, n, JSON.stringify(upd)] : [id, n]);
-      const rawPrice = Number(p.price) + (v ? v.priceModifier : 0); /* price always comes from the database, never from the browser */
+      /* price always comes from the database, never from the browser: a size price replaces the base price, a variation modifier stacks on top */
+      const sp = size && p.size_prices ? p.size_prices[size] : undefined;
+      const base = sp != null && sp !== "" && Number.isFinite(Number(sp)) ? Number(sp) : Number(p.price);
+      const rawPrice = base + (v ? v.priceModifier : 0);
       if (rawPrice < 0) throw bad(p.name + " has an invalid option price");
       const price = num(rawPrice);
       lines.push({ id, name: p.name, v: v ? v.name : "", vid: v ? v.id : "", size, n, price }); sub += price * n;
