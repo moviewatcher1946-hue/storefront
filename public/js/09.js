@@ -4,7 +4,7 @@ const body=V.ol==2&&V.oScope=="mine"?(V.orders.map(ord).join("")||'<div class="p
 return `<h2 class="ph">Your orders</h2>`+body}
 /* cart */
 const vOf=(p,id)=>(p.variations||[]).find(x=>x.id==id||x.name==id);
-const unit=(p,id)=>{const v=vOf(p,id);return Math.max(0,p.basePrice+(v?Number(v.priceModifier)||0:0))};
+const unit=(p,id,size)=>{const v=vOf(p,id),sp=size&&p.sizePrices?p.sizePrices[size]:undefined;return Math.max(0,(sp!=null?Number(sp):p.basePrice)+(v?Number(v.priceModifier)||0:0))};
 const sizeOk=(p,s)=>!p.hasSizes||(!!s&&p.availableSizes.includes(s));
 const needsOpt=c=>{const p=V.prods.find(x=>x.id==c.id);return !!p&&(!sizeOk(p,c.size)||((p.variations||[]).length>0&&!vOf(p,c.vid)))};
 /* how many of this cart line can exist: capped by product stock and by variation stock, both shared with the product's other cart lines */
@@ -23,10 +23,10 @@ function qty(k,d){k=decodeURIComponent(k);const c=P.cart.find(x=>x.k==k);if(!c)r
 const fee=()=>P.m=="delivery"&&P.addr.custom?CUSTOM_FEE:P.m=="delivery"&&P.addr.city?townFee(P.addr.city):0;
 function slots(){const o=[],n=new Date;for(let d=0;d<4;d++)for(const h of[10,13,16]){const t=new Date(n);t.setDate(n.getDate()+d);t.setHours(h,0,0,0);if(t-n<36e5)continue;o.push(t.toLocaleDateString("en-PH",{weekday:"short",month:"short",day:"numeric"})+" · "+t.toLocaleTimeString("en-PH",{hour:"numeric",minute:"2-digit"}))}return o.slice(0,9)}
 function setM(m){P.m=m;save();const s=document.querySelector(".seg");if(s)s.dataset.v=m;setTimeout(draw,RM?0:280)}
-function cart(){const L=P.cart.map(c=>({...c,p:V.prods.find(p=>p.id==c.id)})).filter(c=>c.p),sub=L.reduce((a,c)=>a+unit(c.p,c.vid)*c.n,0);
+function cart(){const L=P.cart.map(c=>({...c,p:V.prods.find(p=>p.id==c.id)})).filter(c=>c.p),sub=L.reduce((a,c)=>a+unit(c.p,c.vid,c.size)*c.n,0);
 if(!L.length)return '<div class="pn" style="text-align:center">Your cart is empty.</div>';
 const dl=P.m=="delivery",pk=V.set.pickup||{},sl=slots();if(!sl.includes(P.pk))P.pk=sl[0]||"";const ct=P.ct;if(!ct.name&&P.user)ct.name=P.user.name;
-return `<h2 class="ph">Your cart</h2><div class="two"><div><div class="pn">${L.map((c,i)=>`<div class="ln" style="--i:${i}"><span>${esc(c.p.name)}${vOf(c.p,c.vid)?" · "+esc(vOf(c.p,c.vid).name):""}${c.size?" · Size "+esc(c.size):""}${needsOpt(c)?`<br><a href="#product/${c.id}" style="color:var(--plum)">Choose options →</a>`:""}${c.n>room(c.p,c.vid,c.k)?`<br><small style="color:var(--plum)">Only ${room(c.p,c.vid,c.k)} available. Lower the quantity.</small>`:""}</span><span class="qt"><button class="g" onclick="qty('${ek(c.k)}',-1)">−</button><b class="bp">${c.n}</b><button class="g" onclick="qty('${ek(c.k)}',1)">+</button> <b>${peso(unit(c.p,c.vid)*c.n)}</b> <a onclick="qty('${ek(c.k)}',-999)">remove</a></span></div>`).join("")}</div>
+return `<h2 class="ph">Your cart</h2><div class="two"><div><div class="pn">${L.map((c,i)=>`<div class="ln" style="--i:${i}"><span>${esc(c.p.name)}${vOf(c.p,c.vid)?" · "+esc(vOf(c.p,c.vid).name):""}${c.size?" · Size "+esc(c.size):""}${needsOpt(c)?`<br><a href="#product/${c.id}" style="color:var(--plum)">Choose options →</a>`:""}${c.n>room(c.p,c.vid,c.k)?`<br><small style="color:var(--plum)">Only ${room(c.p,c.vid,c.k)} available. Lower the quantity.</small>`:""}</span><span class="qt"><button class="g" onclick="qty('${ek(c.k)}',-1)">−</button><b class="bp">${c.n}</b><button class="g" onclick="qty('${ek(c.k)}',1)">+</button> <b>${peso(unit(c.p,c.vid,c.size)*c.n)}</b> <a onclick="qty('${ek(c.k)}',-999)">remove</a></span></div>`).join("")}</div>
 <div class="pn"><h3>Delivery or pickup?</h3><div class="seg" data-v="${P.m}"><i></i><button onclick="setM('delivery')">Delivery</button><button onclick="setM('pickup')">Pickup</button></div>
 <div class="row" style="margin-top:12px"><label>Full name<input value="${esc(ct.name)}" onchange="P.ct.name=this.value;save()"></label><label>Mobile number<input type="tel" value="${esc(ct.phone)}" onchange="P.ct.phone=this.value;save()"></label></div></div>
 ${dl?addr():`<div class="pn"><h3>Pickup</h3><p style="margin:0 0 12px"><b>${esc(pk.name||"Our store")}</b><br>${esc(pk.addr||"Address coming soon")}<br><small>${esc(pk.hours)}</small></p><label class="lb">Pickup time<select id="pk" onchange="P.pk=this.value;save()">${sl.map(s=>`<option ${s==P.pk?"selected":""}>${s}</option>`).join("")}</select></label></div>`}

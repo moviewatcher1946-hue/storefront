@@ -20,7 +20,7 @@ function pdpInner(p){const vs=p.variations||[];
 /* self-heal: the admin may have changed options or sizes since this selection was made */
 if(vs.length&&!vOf(p,D.vid))D.vid=(vs.find(x=>left(p,x)>0)||vs[0]).id;else if(!vs.length)D.vid="";
 if(D.size&&!(p.hasSizes&&p.availableSizes.includes(D.size)))D.size="";
-const v=vOf(p,D.vid),sizes=p.hasSizes&&p.availableSizes?p.availableSizes:[],lf=left(p,v),price=unit(p,D.vid),was=p.was>p.basePrice?p.was+(v?Number(v.priceModifier)||0:0):0;
+const v=vOf(p,D.vid),sizes=p.hasSizes&&p.availableSizes?p.availableSizes:[],lf=left(p,v),price=unit(p,D.vid,D.size),was=p.was>p.basePrice?p.was+(v?Number(v.priceModifier)||0:0):0;
 D.qty=Math.min(Math.max(1,D.qty),Math.max(1,Math.min(lf,99)));
 const imgs=[],put=x=>{if(x&&!imgs.includes(x))imgs.push(x)};put(p.img);(p.gallery||[]).forEach(put);vs.forEach(x=>put(x.imageUrl));Object.values(p.sizeImages||{}).forEach(put);D.imgs=imgs;
 /* photo rule: a thumbnail the shopper tapped wins, then the option picked most recently that has a photo (size or variation), then the other one, then the main photo */
