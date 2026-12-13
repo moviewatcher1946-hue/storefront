@@ -38,7 +38,7 @@ router.post("/api/orders", lim(30), need(), wrap(async (q, s) => {
     if (!str(a.brgy, 80) || !str(a.street, 120)) throw bad("Complete your delivery address");
     const st = await site();
     fee = num((st.townFees || {})[town.name] ?? st.defaultFee ?? 100);
-    addr = { region: AREA.region, prov: AREA.province, city: town.name, brgy: str(a.brgy, 80), street: str(a.street, 120), zip: str(a.zip, 10), country: "Philippines", lat: coord(a.lat), lng: coord(a.lng) };
+    addr = { region: AREA.region, prov: AREA.province, city: town.name, brgy: str(a.brgy, 80), street: str(a.street, 120), zip: str(a.zip, 10), note: str(a.note, 200), country: "Philippines", lat: coord(a.lat), lng: coord(a.lng) };
   } else {
     pickup = str(b.pickup, 60); if (!pickup) throw bad("Choose a pickup time");
   }
