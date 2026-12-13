@@ -19,7 +19,10 @@ let tt;function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on"
 async function api(u,o={}){const h={"content-type":"application/json"};if(P.token)h.authorization="Bearer "+P.token;
 let r,j;try{r=await fetch("/api"+u,{...o,headers:h,body:o.body&&JSON.stringify(o.body)});j=await r.json().catch(()=>({}))}catch(e){toast("No connection");throw e}
 if(r.status==401&&P.token){P.token="";P.user=null;save()}if(!r.ok){toast(j.error||"Error "+r.status);throw new Error(j.error)}return j}
-async function load(){const j=await api("/bootstrap");V.set=Object.assign({promos:[{},{},{}],pickup:{}},j.set);V.set.col=Object.assign({},COL,V.set.col);V.prods=j.prods;V.fees=j.fees||{};V.defaultFee=j.defaultFee??100;V.area=j.area||V.area;V.gid=j.gid||"";V.views=j.views||0;V.favs=j.favs||[];P.user=j.user;if(!j.user)P.token="";migrateAddr();Object.keys(PD).forEach(k=>delete PD[k]);Object.keys(PL).forEach(k=>delete PL[k]);fixCart();save()}
+async function load(){const j=await api("/bootstrap");V.set=Object.assign({promos:[{},{},{}],pickup:{}},j.set);V.set.col=Object.assign({},COL,V.set.col);V.prods=j.prods;
+/* the limited sale and the server's clock: the offset lets the countdown match the server even when this phone's clock is wrong */
+V.sale=j.sale||null;V.clockOff=j.sale&&j.sale.serverNow?j.sale.serverNow-Date.now():0;
+V.fees=j.fees||{};V.defaultFee=j.defaultFee??100;V.area=j.area||V.area;V.gid=j.gid||"";V.views=j.views||0;V.favs=j.favs||[];P.user=j.user;if(!j.user)P.token="";migrateAddr();Object.keys(PD).forEach(k=>delete PD[k]);Object.keys(PL).forEach(k=>delete PL[k]);fixCart();save()}
 /* Re-validate the saved cart against the live catalogue: drop lines whose product is gone, convert old name-based option keys to ids,
    clear sizes/options the product no longer has, and merge lines that now collapse into the same key. */
 function fixCart(){const out=[];for(const c of P.cart||[]){const p=V.prods.find(x=>x.id==c.id);if(!p)continue;
