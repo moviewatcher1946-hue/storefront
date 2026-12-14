@@ -1,0 +1,39 @@
+.side a.box{color:inherit;text-decoration:none;cursor:pointer}.side .box{overflow:hidden}.side .im{min-height:0}.side .box small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;text-align:left;line-height:1.3}
+@media(max-width:720px){#lmap{height:280px}}
+/* ================= DESKTOP SIZING (tune the numbers here) =================
+   Phones are untouched (everything above 720px only). Two steps: laptops 1024px+, big monitors 1440px+. */
+@media(min-width:1024px){
+body{font-size:16px}
+.shell{grid-template-columns:76px 1fr}.rail a{height:72px}.rail .lg{height:72px}.rail a svg{width:25px;height:25px}.rail .lg img{width:46px;height:46px}.rail .bd{top:16px;right:16px;font-size:11px;padding:0 6px}
+.top{padding:14px 34px;gap:24px}.br img{height:42px;max-width:190px}.br img.wide{height:46px;max-width:290px}.sw{max-width:680px}.sw input{padding:14px 52px 14px 24px;font-size:16px}.sw svg{top:14px}.us{font-size:16px;gap:22px}.av{width:38px;height:38px}
+.page{padding:28px 40px 56px}.ph{font-size:46px;margin:18px 0 24px}
+.pn{padding:28px;margin-bottom:22px;border-radius:14px}.pn h3{font-size:23px;margin-bottom:16px}.box{border-radius:14px}
+.home{grid-template-columns:280px minmax(0,1fr) 240px;gap:22px}.side{width:240px}.side h3{font-size:20px}.side .box{height:250px;padding:18px}.side small{font-size:14px}
+.cats a{padding:17px 22px;font-size:16px}.cats svg{width:16px;height:16px}
+.hero{min-height:380px;padding:46px 52px;border-radius:14px 14px 0 0}.hero small{font-size:20px}.hero h1{font-size:clamp(28px,3vw,46px);max-width:560px}.hero button{font-size:18px;padding:15px 30px}
+.tl{min-height:170px;padding:22px;font-size:13px}.tl span{font-size:16px}
+.sec{margin:46px 0 20px;padding-top:28px}.sec h2{font-size:32px}.cd{font-size:18px}
+.gr{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}.rowx{gap:22px}.rowx>.pc{flex:0 0 260px}
+.pc{padding:18px 18px 20px;border-radius:14px}.pc h4{font-size:18px;margin-top:2px}.pc .pp{font-size:15px;margin:4px 0 12px}.pc .pp b{font-size:19px}.pc .sws small{font-size:13px}.pc>button{padding:12px 18px;font-size:16px}
+.fv{min-width:42px;height:42px}.fv svg{width:21px;height:21px}.chg.ci{width:42px;height:42px}.tag{font-size:13px;padding:4px 11px}
+button{padding:11px 20px;font-size:16px}input,select,textarea{padding:11px 14px;font-size:16px}
+.row{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.row label,.lb{font-size:13px}
+.ln{padding:14px 0}.tot{font-size:28px}.two{gap:24px}.sum{top:110px}
+.od .it{font-size:15px}.badge{font-size:13px;padding:5px 14px}.ofacts{gap:16px}.ofacts>div{padding:16px}.ofacts h4{font-size:13px}.stepper li{font-size:14px}.stepper .dot{width:30px;height:30px}.stepper li:before{top:13px}
+.pd{gap:48px;max-width:1500px}.gal{top:110px}.th2 button{width:80px;height:80px}.pdi h1{font-size:clamp(30px,2.8vw,44px)}.pdp-price{font-size:30px}.pdp-price s{font-size:19px}.stk{font-size:16px}.opt>b{font-size:13px}.opt>b span{font-size:16px}.opts button{padding:10px 18px;font-size:16px}.pdd h3{font-size:22px}.pdd p{font-size:17px}.pdi>button.add{font-size:18px;padding:17px}
+.modal>div{max-width:440px;padding:32px}#cookie{left:96px;max-width:440px}#toast{font-size:16px;padding:13px 24px}
+#foot{padding:44px 34px;font-size:17px}#foot b{font-size:24px}
+}
+@media(min-width:1440px){
+body{font-size:17px}
+.shell{grid-template-columns:84px 1fr}.page{padding:34px 56px 72px}
+.home{grid-template-columns:320px minmax(0,1fr) 280px;gap:26px}.side{width:280px}.side .box{height:290px}
+.hero{min-height:440px;padding:58px 68px}.hero h1{font-size:clamp(34px,3vw,54px);max-width:680px}.tl{min-height:200px}
+.gr{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:26px}.rowx>.pc{flex-basis:290px}
+.pc h4{font-size:20px}.pc .pp b{font-size:21px}
+.sec h2{font-size:36px}.ph{font-size:52px}.pn{padding:32px}
+.pd{max-width:1700px}
+}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}.topic{background:#fff;color:var(--purple);border:1px solid var(--line);border-radius:14px;padding:14px;font-weight:600;text-align:left;cursor:pointer;min-height:48px}.topic:hover{border-color:var(--terra)}.stack{display:flex;flex-direction:column;gap:10px;margin:10px 0}.topicrow{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:58px;background:#fff;color:var(--purple);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:16px;font-weight:600;text-align:left;cursor:pointer}.topicrow:hover{border-color:var(--terra)}.topicrow span:last-child{font-size:22px;color:var(--terra)}.chatbar{display:flex;gap:10px;align-items:stretch}.chatbar input{flex:1;min-width:0;font-size:16px;min-height:48px}.chatbar button{flex:none;min-height:48px;padding:0 20px}.chatlog p{font-size:16px;line-height:1.45}/* admin on phones: pill tabs, two-column stats, full-width order actions, roomier cards */
+@media(max-width:720px){
+.ph{font-size:28px;margin:8px 0 12px}
