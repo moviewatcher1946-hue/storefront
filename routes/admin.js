@@ -19,14 +19,23 @@ router.put("/api/admin/settings", need(1), wrap(async (q, s) => {
   s.json({ ok: 1 });
 }));
 
-/* timed sale: the end time is set here, when the admin starts it. percentOff 1-90, length 1 minute to 7 days */
+/* timed sale: the end time is set here, when the admin starts it. percentOff 1-90, length 1 minute to 7 days.
+   A sale targets whole products or single variations, can end when its units sell out, and ends with base prices or out of stock. */
 router.post("/api/admin/sale/start", need(1), wrap(async (q, s) => {
-  const b = q.body || {}, pct = Math.floor(+b.percentOff), dur = Math.floor(+b.durationMin);
+  const b = q.body || {}, pct = Math.floor(+b.percentOff), dur = Math.floor(+b.durationMin), limit = Math.floor(+b.stockLimit || 0);
   if (!(pct >= 1 && pct <= 90)) throw bad("Percent off must be between 1 and 90");
   if (!(dur >= 1 && dur <= 10080)) throw bad("The sale must last between 1 minute and 7 days");
-  const ids = [...new Set((Array.isArray(b.productIds) ? b.productIds : []).map(x => x | 0).filter(x => x > 0))].slice(0, 200);
-  if (!ids.length) throw bad("Choose at least one product for the sale");
-  const sale = { on: true, label: str(b.label, 80), percentOff: pct, durationMin: dur, atZero: b.atZero === "repeat" ? "repeat" : "end", productIds: ids, endsAt: new Date(Date.now() + dur * 60000).toISOString() };
+  if (!(limit >= 0 && limit <= 100000)) throw bad("Units in the sale must be between 0 (no limit) and 100000");
+  const raw = Array.isArray(b.targets) ? b.targets : (Array.isArray(b.productIds) ? b.productIds.map(id => ({ id })) : []);
+  const seen = new Set(), targets = [];
+  for (const t of raw.slice(0, 300)) { /* a target is a whole product (no vid) or one variation of it */
+    const obj = t && typeof t == "object", id = (obj ? t.id : t) | 0, vid = obj ? str(t.vid, 40) : "", key = id + "|" + vid;
+    if (id > 0 && !seen.has(key)) { seen.add(key); targets.push({ id, vid }); }
+  }
+  if (!targets.length) throw bad("Choose at least one product or variation for the sale");
+  const sale = { on: true, label: str(b.label, 80), percentOff: pct, durationMin: dur, atZero: b.atZero === "repeat" ? "repeat" : "end",
+    stockLimit: limit, soldCount: 0, endAction: b.endAction === "soldout" ? "soldout" : "base", settled: false,
+    targets, productIds: [...new Set(targets.map(t => t.id))], endsAt: new Date(Date.now() + dur * 60000).toISOString() };
   await db.query("insert into settings(k,v) values('sale',$1) on conflict(k) do update set v=excluded.v", [JSON.stringify(sale)]);
   s.json(saleNow(sale));
 }));
