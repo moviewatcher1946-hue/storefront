@@ -10,8 +10,7 @@ app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use((q, s, n) => { s.set({ "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "strict-origin-when-cross-origin" }); n(); });
 if (compression) app.use(compression());
-const smallJson = express.json({ limit: "12mb" });
-app.use((q, s, n) => q.path === "/api/admin/restore" ? n() : smallJson(q, s, n)); /* the restore route reads its own, larger body, after the admin check */
+app.use(express.json({ limit: "12mb" }));
 
 /* order matters: image routes sit before the rate limiter */
 app.use(require("./routes/images"));

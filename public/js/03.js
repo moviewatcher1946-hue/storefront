@@ -21,7 +21,7 @@ function migrateAddr(){const a=P.addr||{};if(!V.area)return;const t=a.city&&town
 if(a.city&&!t)P.addr={...a,city:"",brgy:""};else if(t&&t.name!==a.city)P.addr={...a,city:t.name};
 if(P.addr.rc||P.addr.cityc||P.addr.brgyc){const{rc,provc,cityc,brgyc,...r}=P.addr;P.addr=r}save()}
 const setTown=n=>setA({city:n,region:AR().region,prov:AR().province,brgy:""});
-function pinHint(){const a=P.addr;if(!(a.lat&&a.lng)){if(MP.note)return `<span class="bad">That spot is outside ${esc(AR().province)}. We only deliver there. Tap the map inside the province to set your pin.</span>`;return "Tap the map to drop your pin."+(LOCATE_OK?" Or use your current location.":"");}
+function pinHint(){const a=P.addr;if(!(a.lat&&a.lng)){if(MP.note)return `<span class="bad">That spot is outside ${esc(AR().province)}. We only deliver there. Tap the map inside the province to set your pin.</span>`;return "Optional: tap the map"+(LOCATE_OK?" or use your current location":"")+" to drop a pin. We’ll fill in your municipality and barangay from it.";}
 const lat=+a.lat,lng=+a.lng,rg=MP.rg||{},n=nearest(lat,lng),clr=` · <a onclick="clearPin()">Remove pin</a>`,acc=MP.acc>150?`<br><span class="bad">Your device found you only within about ${MP.acc>=1000?(MP.acc/1000).toFixed(1)+" km":Math.round(MP.acc)+" m"}, which is common on computers. Drag the pin to your exact spot.</span>`:"";
 if(rg.status=="outside")return `<span class="bad">That pin is in ${esc(rg.name)}. We only deliver within ${esc(AR().province)}.</span>${clr}`;
 if(!inArea(lat,lng))return `<span class="bad">That pin is outside ${esc(AR().province)}. We only deliver within the province.</span>${clr}`;

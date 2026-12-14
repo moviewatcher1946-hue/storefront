@@ -4,8 +4,7 @@
   "private": true,
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "build": "echo \"no build step needed\""
+    "start": "node server.js"
   },
   "engines": {
     "node": ">=20"
