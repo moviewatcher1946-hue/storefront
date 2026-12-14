@@ -1,10 +1,10 @@
-/* store banner: the text and on/off come from the admin. Closing it hides it in this browser only;
-   a changed message has a new key, so it shows again. Nothing is positioned over other layers. */
+/* store banner: a title and a message (new lines are kept), with a close button. Closing hides it in this browser only;
+   a changed title or message has a new key, so it shows again. It sits in the page flow, so it never covers other layers. */
 const bannerKey=s=>{let h=0;for(const c of String(s||""))h=(h*31+c.charCodeAt(0))|0;return "bn-"+(h>>>0).toString(36)};
-function promoBanner(){const s=V.set||{},t=String(s.bannerText||"").trim();if(!s.bannerOn||!t)return "";
-const k=bannerKey(t);let seen=null;try{seen=localStorage.getItem("banner-dismissed")}catch(e){}
+function promoBanner(){const s=V.set||{},ti=String(s.bannerTitle||"").trim(),bo=String(s.bannerBody||s.bannerText||"").trim();if(!s.bannerOn||(!ti&&!bo))return "";
+const k=bannerKey(ti+"\n"+bo);let seen=null;try{seen=localStorage.getItem("banner-dismissed")}catch(e){}
 if(seen===k)return "";
-return `<div id="sbanner" role="status" style="display:flex;align-items:center;gap:12px;padding:10px 14px;margin:0 0 14px;background:var(--plum);color:#fff;border-radius:10px"><span style="flex:1">${esc(t)}</span><button type="button" aria-label="Close banner" onclick="dismissBanner('${k}')" style="background:transparent;color:inherit;border:0;font-size:20px;line-height:1;cursor:pointer;padding:0 6px">\u00d7</button></div>`}
+return `<div id="sbanner" role="status" style="position:relative;margin:0 0 14px;padding:16px 46px 16px 18px;background:var(--plum);color:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.12)">${ti?`<div style="font-weight:800;font-size:1.15em;line-height:1.25;margin:0 0 6px">${esc(ti)}</div>`:""}${bo?`<div style="font-size:.95em;line-height:1.5">${esc(bo).replace(/\n/g,"<br>")}</div>`:""}<button type="button" aria-label="Close banner" onclick="dismissBanner('${k}')" style="position:absolute;top:8px;right:8px;background:transparent;color:inherit;border:0;font-size:20px;line-height:1;cursor:pointer;padding:6px">\u00d7</button></div>`}
 function dismissBanner(k){try{localStorage.setItem("banner-dismissed",k)}catch(e){}const b=$("sbanner");if(b)b.remove()}
 function shop(){const q=S.q.toLowerCase(),A=V.prods.filter(p=>!p.arch),adm=isA(),s=V.set,grouped=!S.cat&&!q,
 L=A.filter(p=>(!q||(p.name+p.cat).toLowerCase().includes(q))&&(!S.cat||p.cat==S.cat)&&(!S.max||p.price<=+S.max)),
