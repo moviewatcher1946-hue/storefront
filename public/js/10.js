@@ -27,3 +27,10 @@ function pm(i,k,v){V.set.promos=V.set.promos||[{},{},{}];V.set.promos[i]=V.set.p
 async function delp(id){if(!confirm("Delete this product?"))return;try{await api("/admin/products/"+id,{method:"DELETE"});V.prods=V.prods.filter(x=>x.id!=id);draw()}catch(e){}}
 async function setSt(id,s){try{const o=await api("/admin/orders/"+id,{method:"PATCH",body:{status:s}});const t=V.orders.find(x=>x.id==id);if(t)Object.assign(t,o);await load();draw()}catch(e){draw()}}
 async function bk(){const r=await fetch("/api/admin/export",{headers:{authorization:"Bearer "+P.token}}),a=document.createElement("a");a.href=URL.createObjectURL(await r.blob());a.download="storefront-backup-"+new Date().toISOString().slice(0,10)+".json";a.click()}
+
+async function bkRestore(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+let j;try{j=JSON.parse(await f.text())}catch(e){return toast("That file is not a valid backup")}
+if(!j||typeof j!="object"||Array.isArray(j))return toast("That file is not a valid backup");
+const n=k=>Array.isArray(j[k])?j[k].length:0;
+if(!confirm("Restore this backup?\n\n"+n("products")+" products, "+n("orders")+" orders, "+n("users")+" customers"+(j.site?", store settings":"")+".\nExisting items with the same number are replaced by the file's version. Nothing else is deleted."))return;
+try{const r=await api("/admin/restore",{method:"POST",body:j});delete PD[0];Object.keys(PD).forEach(k=>delete PD[k]);Object.keys(PL).forEach(k=>delete PL[k]);await load();V.ol=0;toast("Restored "+r.products+" products, "+r.orders+" orders, "+r.users+" customers");draw()}catch(e){}}
