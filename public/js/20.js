@@ -1,4 +1,4 @@
-const page=k=>`<div class="pn"><h3>${k=="terms"?"Terms &amp; Conditions":"Privacy Policy"}</h3>${V.set[k]?`<p style="white-space:pre-wrap">${esc(V.set[k])}</p>`:`<div class="pol">${POL[k]}</div>`}</div>`;
+const page=k=>`<div class="pn"><h3>${k=="terms"?"Terms &amp; Conditions":"Privacy Policy"}</h3>${V.set[k]?`<p style="white-space:pre-wrap">${esc(V.set[k])}</p>`:`<div class="pol">${POL[k].replace(/\{\{OPERATOR\}\}/g,esc(V.set.operator||"")).replace(/\{\{EMAIL\}\}/g,esc(V.set.contactEmail||""))}</div>`}</div>`;
 /* render + transitions */
 function qrView(){return `<h2 class="ph">Payment methods</h2><div class="pn" style="text-align:center"><h3>GCash</h3><img src="/gcash-qr.svg" alt="GCash QR code" style="width:240px;max-width:100%"><p><small>Scan to pay, then place your order. Our team confirms your payment before we prepare it.</small></p><h3 style="margin-top:18px">Cash on Delivery</h3><img src="/cod.svg" alt="" style="width:72px"><p><small>Pay the rider in cash when your order arrives.</small></p></div>`}
 function render(fx){const y=scrollY,h=location.hash.slice(1),a=$("app");theme();if(!h.startsWith("product/"))D.id=0;

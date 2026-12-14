@@ -4,14 +4,20 @@ const { wrap, bad } = require("../lib/helpers");
 const { db } = require("../lib/db");
 const { who } = require("../lib/auth");
 const { GID } = require("../lib/config");
-const { AREA, site, geo, pick } = require("../lib/shop");
+const { CONFIG, AREA, site, geo, pick } = require("../lib/shop");
 const { LIGHT, P } = require("../lib/mappers");
 const { readSale, saleNow } = require("../lib/sale");
 
 const router = express.Router();
 router.get("/healthz", (q, s) => s.send("ok"));
+/* open /api/version on any site to see whether it is running this version of the files */
+router.get("/api/version", (q, s) => s.set("Cache-Control", "no-store").json({ version: "2026-12-14.build-7", build: "7", checkout: "text-location-box", features: ["address-reader", "location-required", "map-pin-required", "dismissible-banner", "limited-sale", "size-pricing", "e-receipt-qr", "backup-restore", "support-in-sidebar", "shop-config"] }));
 /* the browser measures its clock offset against this, once per visit and then every few minutes */
 router.get("/api/time", (q, s) => s.set("Cache-Control", "no-store").json({ now: Date.now() }));
+
+/* theme colors from config/shop.json, loaded after 01.css so they win. Admins can still change them at runtime. */
+router.get("/css/theme.css", (q, s) => s.type("text/css").set("Cache-Control", "public, max-age=3600")
+  .send(":root{" + Object.entries(CONFIG.colors).map(([k, v]) => k + ":" + v).join(";") + "}"));
 
 router.get("/api/bootstrap", wrap(async (q, s) => {
   const u = await who(q), st = await site(), adm = u && u.role == "admin";

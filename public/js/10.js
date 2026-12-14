@@ -7,7 +7,8 @@ async function order(){if(!P.user)return auth();if(!navigator.onLine)return toas
 if(!ct.name||!ct.phone)return toast("Add your name and mobile number");
 const nb=P.cart.find(needsOpt);if(nb){toast("Choose a size or option first");return go("product/"+nb.id)}
 const ov=P.cart.find(c=>{const p=V.prods.find(x=>x.id==c.id);return p&&c.n>room(p,c.vid,c.k)});if(ov)return toast("Please lower the quantity of items that are low on stock")
-if(dl&&(!a.city||!a.brgy))return toast("Complete your delivery address");
+if(dl&&(!a.city||!a.brgy))return toast("Type your delivery location first, so we can confirm your municipality and barangay");
+if(dl&&(!a.lat||!a.lng))return toast("Pin your exact spot on the map so the rider can find you");
 if(dl&&a.lat&&a.lng&&(!inArea(+a.lat,+a.lng)||(MP.rg&&MP.rg.status=="outside")))return toast("Your map pin is outside "+AR().province+". Move it or remove it.");
 const body={items:P.cart.map(c=>({id:c.id,vid:c.vid,size:c.size,n:c.n})),method:P.m,pay:$("pay").value,name:ct.name,phone:ct.phone,note:P.note,addr:dl?a:null,pickup:dl?"":($("pk")?$("pk").value:"")};
 const t=b.innerHTML;b.disabled=true;b.innerHTML='<span class="sp"></span>';
@@ -27,3 +28,10 @@ function pm(i,k,v){V.set.promos=V.set.promos||[{},{},{}];V.set.promos[i]=V.set.p
 async function delp(id){if(!confirm("Delete this product?"))return;try{await api("/admin/products/"+id,{method:"DELETE"});V.prods=V.prods.filter(x=>x.id!=id);draw()}catch(e){}}
 async function setSt(id,s){try{const o=await api("/admin/orders/"+id,{method:"PATCH",body:{status:s}});const t=V.orders.find(x=>x.id==id);if(t)Object.assign(t,o);await load();draw()}catch(e){draw()}}
 async function bk(){const r=await fetch("/api/admin/export",{headers:{authorization:"Bearer "+P.token}}),a=document.createElement("a");a.href=URL.createObjectURL(await r.blob());a.download="storefront-backup-"+new Date().toISOString().slice(0,10)+".json";a.click()}
+
+async function bkRestore(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+let j;try{j=JSON.parse(await f.text())}catch(e){return toast("That file is not a valid backup")}
+if(!j||typeof j!="object"||Array.isArray(j))return toast("That file is not a valid backup");
+const n=k=>Array.isArray(j[k])?j[k].length:0;
+if(!confirm("Restore this backup?\n\n"+n("products")+" products, "+n("orders")+" orders, "+n("users")+" customers"+(j.site?", store settings":"")+".\nExisting items with the same number are replaced by the file's version. Nothing else is deleted."))return;
+try{const r=await api("/admin/restore",{method:"POST",body:j});delete PD[0];Object.keys(PD).forEach(k=>delete PD[k]);Object.keys(PL).forEach(k=>delete PL[k]);await load();V.ol=0;toast("Restored "+r.products+" products, "+r.orders+" orders, "+r.users+" customers");draw()}catch(e){}}

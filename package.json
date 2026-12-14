@@ -4,7 +4,11 @@
   "private": true,
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "build": "echo \"no build step needed\"",
+    "check": "node scripts/check.js",
+    "smoke": "node scripts/smoke.js",
+    "test": "npm run check && npm run smoke"
   },
   "engines": {
     "node": ">=20"

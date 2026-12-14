@@ -21,3 +21,31 @@
 #sbanner button:hover{background:rgba(255,255,255,.18)!important;border-radius:6px}
 @keyframes sbin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#sbanner{animation:none}}
+.szprice{padding:12px;border:1px solid var(--line,#e5e0ea);border-radius:12px;background:rgba(83,12,108,.04)}.szprice .szg{gap:12px}.szprice .fld{min-width:120px}
+
+/* sale prices: brand orange, never faded. Old price is struck through in normal text color. */
+.saleprice{color:var(--terra,#E7832D)!important;font-weight:800}
+.oldprice{color:var(--ink,#2b1438)!important;opacity:1!important;text-decoration:line-through;text-decoration-thickness:1.5px}
+
+/* admin order cards: compact. Loaded last, so these win over the older sizes. */
+.adm .acard,.acard{padding:12px 0!important}
+.acard .ah{gap:8px}
+.acard .ah strong{font-size:16px!important;margin-left:auto}
+.acard .ah small{font-size:12px}
+.acard .asum{font-size:13px;margin-top:2px}
+.acard .ag{gap:10px 16px!important;margin:10px 0!important;font-size:14px!important;line-height:1.4!important;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}
+.acard .ag h5{font-size:11px!important;margin:0 0 2px!important}
+.acard .ai{padding:6px 0!important}
+.acard .ai li{font-size:14px!important;padding:2px 0!important}
+.acard .an{font-size:14px;padding:6px 10px;margin:8px 0 0}
+.acard .af{margin-top:10px!important;gap:8px!important}
+.acard .af>button,.acard .af>.g,.acard .af>.stsel{min-height:38px!important;font-size:14px!important;width:auto}
+.acard .af>button:first-child{flex:1 1 100%!important;width:100%}
+
+/* admin: compact panels and helper text, so settings fit on one screen */
+.adm .pn{padding:14px 16px!important;margin-bottom:10px!important}
+.adm .pn h3{font-size:15px!important;margin:0 0 6px!important}
+.adm .hint{font-size:13px!important;margin:0 0 8px!important;line-height:1.4!important}
+.adm .fld{margin-bottom:8px!important}
+.adm .chips{gap:6px!important;margin-bottom:10px!important}
+.adm .szprice{padding:10px!important}

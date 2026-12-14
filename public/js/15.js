@@ -3,7 +3,7 @@ const setTownFee=(n,v)=>{V.set.townFees={...(V.set.townFees||{})};v===""?delete 
 V.achat=V.achat||[];
 const LUMIX_ASKS=["Which orders need action today?","What is low on stock?","How are sales so far?","Which products are hidden?"];
 function adLumix(){setTimeout(renderAdminChat,0);return `<div class="lmx">
-<div class="lmx-head"><div class="lmx-title"><span class="lmx-av">${lumixMark()}</span><h2 class="ph">Ask Lumix</h2></div><p class="hint">Lumix reads your orders, products and stock to answer questions and suggest next steps. It can’t change anything, and customer names, phone numbers and addresses are never shared with it.</p></div>${V.achat.length?'<button type="button" class="g" onclick="lmxClear()">Clear chat</button>':""}</div>
+<div class="lmx-head"><div class="lmx-title"><span class="lmx-av">${lumixMark()}</span><h2 class="ph">Ask Lumix</h2></div><p class="hint">Lumix can’t change anything and never sees customer details.</p></div>${V.achat.length?'<button type="button" class="g" onclick="lmxClear()">Clear chat</button>':""}</div>
 <div id="alog" class="lmx-log" aria-live="polite"></div>
 <div class="lmx-asks">${LUMIX_ASKS.map(q=>`<button type="button" class="chip" data-q="${esc(q)}" onclick="askAdmin(this.dataset.q)">${esc(q)}</button>`).join("")}</div>
 <form class="lmx-bar" onsubmit="event.preventDefault();askAdmin()"><input id="aq" maxlength="800" placeholder="Ask about orders, stock or sales" aria-label="Ask Lumix"><button type="submit" id="ago">Send</button></form></div>`}

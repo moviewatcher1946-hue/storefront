@@ -32,7 +32,7 @@ router.post("/api/support/chat", lim(20), wrap(async (q, s) => {
   /* any request for a real person (or anything that is not the AI) goes straight to the message form, no model call */
   if (HUMAN_RE.test(msgs[msgs.length - 1].content)) return s.json({ reply: "Of course. I’ll pass you to our team. Send us a message and we’ll reply by phone or email.", handled: false });
   if (!AI_KEY) throw bad("Lumix is not available right now. Please send us a message instead.", 503);
-  const st = await site(), name = st.name || "Likha: Youth Craft";
+  const st = await site(), name = st.name || require("../lib/shop").CONFIG.name;
   const towns = Object.entries(st.townFees || {}).map(([t, f]) => t + ": P" + num(f)).join(", ");
   /* what the assistant knows about the store screens. It explains where things are and how to use them. It never sees the catalogue, prices, stock or orders. */
   const STORE_GUIDE = [

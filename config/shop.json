@@ -1,0 +1,104 @@
+{
+  "_about": "The shop identity and defaults. Edit this file for a new shop. Admins can still change the name, colors and contact details at runtime in Settings; these values are the starting point.",
+  "name": "Likha: Youth Craft",
+  "operator": "CYF Likha group",
+  "contactEmail": "omcyffinance@gmail.com",
+  "currencySymbol": "₱",
+  "colors": {
+    "--cream": "#E8D7BE",
+    "--terra": "#E7832D",
+    "--plum": "#A73954",
+    "--purple": "#530C6C"
+  },
+  "delivery": {
+    "region": "MIMAROPA Region",
+    "province": "Oriental Mindoro",
+    "bounds": [
+      [
+        12.2,
+        120.8
+      ],
+      [
+        13.7,
+        121.7
+      ]
+    ],
+    "towns": [
+      {
+        "name": "Baco",
+        "lat": 13.3583,
+        "lng": 121.0969
+      },
+      {
+        "name": "Bansud",
+        "lat": 12.8683,
+        "lng": 121.45
+      },
+      {
+        "name": "Bongabong",
+        "lat": 12.7456,
+        "lng": 121.4881
+      },
+      {
+        "name": "Bulalacao",
+        "lat": 12.3306,
+        "lng": 121.3414
+      },
+      {
+        "name": "Calapan City",
+        "lat": 13.4117,
+        "lng": 121.1803
+      },
+      {
+        "name": "Gloria",
+        "lat": 12.9769,
+        "lng": 121.4778
+      },
+      {
+        "name": "Mansalay",
+        "lat": 12.5222,
+        "lng": 121.4381
+      },
+      {
+        "name": "Naujan",
+        "lat": 13.3217,
+        "lng": 121.3044
+      },
+      {
+        "name": "Pinamalayan",
+        "lat": 13.0319,
+        "lng": 121.4817
+      },
+      {
+        "name": "Pola",
+        "lat": 13.1583,
+        "lng": 121.4333
+      },
+      {
+        "name": "Puerto Galera",
+        "lat": 13.5028,
+        "lng": 120.9547
+      },
+      {
+        "name": "Roxas",
+        "lat": 12.5953,
+        "lng": 121.5272
+      },
+      {
+        "name": "San Teodoro",
+        "lat": 13.4419,
+        "lng": 121.03
+      },
+      {
+        "name": "Socorro",
+        "lat": 13.0583,
+        "lng": 121.4167
+      },
+      {
+        "name": "Victoria",
+        "lat": 13.18,
+        "lng": 121.28
+      }
+    ]
+  }
+}

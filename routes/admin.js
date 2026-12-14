@@ -106,7 +106,7 @@ router.post("/api/admin/ai", need(1), lim(40), wrap(async (q, s) => {
   const orderLines = orders.map(o => `#${o.id} | ${o.status} | ${o.method} | ${o.pay} | ${new Date(o.created).toISOString().slice(0, 16)} | total P${num(o.total)} | ` + (o.items || []).map(i => `${i.name}${i.v ? " (" + i.v + ")" : ""}${i.size ? " size " + i.size : ""} x${i.n}`).join(", "));
   const prodLines = prods.map(p => `${p.name} | P${num(p.price)} | stock ${p.stock} | ${p.arch ? "archived" : "active"}` + ((p.variations || []).length ? " | options: " + p.variations.map(v => v.name + " (stock " + (v.stockCount ?? "untracked") + ")").join(", ") : ""));
   const system = [
-    "You are Lumix, the admin assistant for the shop \"" + (st.name || "Likha: Youth Craft") + "\". You answer the shop owner's questions about orders, products, stock and sales, and suggest next steps.",
+    "You are Lumix, the admin assistant for the shop \"" + (st.name || require("../lib/shop").CONFIG.name) + "\". You answer the shop owner's questions about orders, products, stock and sales, and suggest next steps.",
     "You can read the data below. You CANNOT change orders, products, stock or settings. If the owner wants a change, tell them which screen in the Admin panel to use.",
     "Customer phone numbers, addresses and names are not included. Do not guess them.",
     "Be concise and clear. Use the figures exactly as given. If the data does not answer the question, say so.",
@@ -132,11 +132,63 @@ router.post("/api/admin/ai", need(1), lim(40), wrap(async (q, s) => {
 /* backup (free Render DB is not forever: download this often) */
 router.get("/api/admin/export", need(1), wrap(async (q, s) => {
   const out = {
+    exported: new Date().toISOString(),
     site: await site(),
+    sale: await readSale(),
     products: (await db.query("select * from products order by id")).rows,
     orders: (await db.query("select * from orders order by id")).rows,
     users: (await db.query("select id,name,email,role,created from users order by id")).rows
   };
   s.set("Content-Disposition", 'attachment; filename="storefront-backup.json"').json(out);
+}));
+
+/* restore: puts a downloaded backup back. It MERGES by id: rows in the file are added or updated, nothing in the shop is deleted.
+   It all happens in one transaction, so a bad file changes nothing. */
+const COLS = {
+  users: { cols: ["id", "name", "email", "role", "created"], json: [] },
+  products: { cols: ["id", "name", "price", "was", "cat", "stock", "vars", "img", "descr", "arch", "created", "sizes", "variations", "gallery", "rev", "size_images", "size_prices"], json: ["vars", "sizes", "variations", "gallery", "size_images", "size_prices"] },
+  orders: { cols: ["id", "user_id", "name", "phone", "method", "addr", "pickup_at", "pay", "note", "items", "subtotal", "fee", "total", "status", "created"], json: ["addr", "items"] }
+};
+async function upsert(c, table, row, skipUpdate) {
+  const { cols, json } = COLS[table], use = cols.filter(k => row[k] !== undefined);
+  const vals = use.map(k => json.includes(k) ? (row[k] == null ? null : JSON.stringify(row[k])) : row[k]);
+  const ph = use.map((k, i) => "$" + (i + 1) + (json.includes(k) ? "::jsonb" : ""));
+  const set = use.filter(k => k !== "id").map(k => k + "=excluded." + k);
+  await c.query("insert into " + table + "(" + use.join(",") + ") values(" + ph.join(",") + ") on conflict(id) " + (skipUpdate || !set.length ? "do nothing" : "do update set " + set.join(",")), vals);
+}
+router.post("/api/admin/restore", need(1), lim(5), express.json({ limit: "80mb" }), wrap(async (q, s) => {
+  const b = q.body;
+  if (!b || typeof b != "object" || Array.isArray(b)) throw bad("This is not a backup file");
+  const list = k => { const a = b[k]; if (a == null) return []; if (!Array.isArray(a) || a.length > 100000) throw bad("The backup file is damaged (" + k + ")"); return a; };
+  const users = list("users"), products = list("products"), orders = list("orders");
+  if (!users.length && !products.length && !orders.length && !b.site && !b.sale) throw bad("This backup file has nothing in it");
+  for (const [k, a] of [["users", users], ["products", products], ["orders", orders]]) for (const r of a) if (!r || typeof r != "object" || !Number.isInteger(+r.id) || +r.id < 1) throw bad("The backup file is damaged (" + k + ")");
+  const c = await db.connect(), done = { users: 0, products: 0, orders: 0, settings: 0 };
+  try {
+    await c.query("begin");
+    const uids = new Set((await c.query("select id from users")).rows.map(r => r.id));
+    for (const u of users) {
+      if (u.id === q.u.id) { uids.add(u.id); continue; } /* never change the admin who is restoring */
+      const em = u.email ? String(u.email) : null;
+      const clash = em ? (await c.query("select id from users where email=$1 and id<>$2", [em, u.id])).rows[0] : null;
+      await upsert(c, "users", { ...u, email: clash ? null : em, name: str(u.name, 80) || "Customer", role: u.role == "admin" ? "admin" : "customer" });
+      uids.add(+u.id); done.users++;
+    }
+    for (const p of products) {
+      if (!str(p.name, 120)) throw bad("A product in the file has no name");
+      await upsert(c, "products", { ...p, price: num(p.price), was: num(p.was), stock: int(p.stock) }); done.products++;
+    }
+    for (const o of orders) {
+      if (!o.items || !Array.isArray(o.items)) throw bad("An order in the file has no items");
+      await upsert(c, "orders", { ...o, user_id: uids.has(+o.user_id) ? +o.user_id : null }); done.orders++;
+    }
+    if (b.site && typeof b.site == "object" && !Array.isArray(b.site)) { await c.query("insert into settings(k,v) values('site',$1) on conflict(k) do update set v=excluded.v", [JSON.stringify(b.site)]); done.settings++; }
+    if (b.sale && typeof b.sale == "object" && !Array.isArray(b.sale)) await c.query("insert into settings(k,v) values('sale',$1) on conflict(k) do update set v=excluded.v", [JSON.stringify(b.sale)]);
+    /* keep the id counters ahead of the restored rows, so new products and orders do not clash */
+    for (const t of ["users", "products", "orders"]) await c.query("select setval(pg_get_serial_sequence('" + t + "','id'), greatest((select coalesce(max(id),0) from " + t + "),1))");
+    await c.query("commit");
+  } catch (e) { await c.query("rollback").catch(() => {}); throw e.status ? e : bad("Could not restore this file: " + String(e.message).slice(0, 120)); }
+  finally { c.release(); }
+  s.json({ ok: 1, ...done });
 }));
 module.exports = router;
