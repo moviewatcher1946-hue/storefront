@@ -17,6 +17,15 @@ const onlyTyped = (value, typedWords) => {
   }).join(" ");
 };
 
+/* finds a delivery municipality whose whole name appears in the text, as whole words (longest name first, so "San Teodoro" wins over "Teodoro") */
+const findTownIn = text => {
+  const padded = " " + normTown(text) + " ";
+  return AREA.towns
+    .map(t => ({ t, n: normTown(t.name) }))
+    .filter(x => x.n && padded.includes(" " + x.n + " "))
+    .sort((a, b) => b.n.length - a.n.length)[0]?.t || null;
+};
+
 router.post("/api/address/parse", lim(30), wrap(async (q, s) => {
   const text = str((q.body || {}).text, 400);
   if (text.length < 5) throw bad("Type a little more of your address");
@@ -47,14 +56,15 @@ router.post("/api/address/parse", lim(30), wrap(async (q, s) => {
   if (!out || typeof out !== "object") throw bad("Could not read the address. Please fill in the fields below.", 502);
 
   const typed = new Set(words(text));
-  const town = townOf(str(out.municipality, 60));
-  /* the municipality must be on the delivery list and its name must appear in the typed text */
-  const townOk = town && normTown(text).includes(normTown(town.name));
+  /* the municipality must be on the delivery list and its name must appear in the typed text.
+     If the AI did not name one, look for a delivery municipality in the text ourselves (e.g. "pakyas victoria" -> Victoria) */
+  const townFromAi = townOf(str(out.municipality, 60));
+  const townOk = townFromAi && normTown(text).includes(normTown(townFromAi.name)) ? townFromAi : findTownIn(text);
   const zip = str(out.postal_code, 4);
   s.json({
     street: onlyTyped(str(out.street, 120), typed),
     barangay: onlyTyped(str(out.barangay, 80), typed),
-    municipality: townOk ? town.name : "",
+    municipality: townOk ? townOk.name : "",
     postal_code: /^\d{4}$/.test(zip) && typed.has(zip) ? zip : ""
   });
 }));
