@@ -22,3 +22,7 @@
 @keyframes sbin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#sbanner{animation:none}}
 .szprice{padding:12px;border:1px solid var(--line,#e5e0ea);border-radius:12px;background:rgba(83,12,108,.04)}.szprice .szg{gap:12px}.szprice .fld{min-width:120px}
+
+/* sale prices: brand orange, never faded. Old price is struck through in normal text color. */
+.saleprice{color:var(--terra,#E7832D)!important;font-weight:800}
+.oldprice{color:var(--ink,#2b1438)!important;opacity:1!important;text-decoration:line-through;text-decoration-thickness:1.5px}
