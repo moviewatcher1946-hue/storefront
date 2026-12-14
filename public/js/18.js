@@ -11,17 +11,21 @@ const adBackup=()=>`<div class="pn"><h3>Backup</h3><p class="hint">Keep this fil
 <div class="pn"><h3>Restore backup</h3><p class="hint">Adds back or updates items from the file. Nothing is deleted.</p><input type="file" id="bkf" accept=".json,application/json" style="display:none" onchange="bkRestore(this)"><button type="button" onclick="document.getElementById('bkf').click()">Restore from file</button></div>`;
 
 /* ---------- limited sale: start and stop. The server works out the countdown; the shop shows it from the server's clock. ---------- */
-function saleTog(id){AD.saleIds=AD.saleIds||[];const i=AD.saleIds.indexOf(id);i<0?AD.saleIds.push(id):AD.saleIds.splice(i,1);draw()}
-async function saleStart(){const body={label:AD.saleLabel||"Limited sale",percentOff:+(AD.salePct||10),durationMin:+(AD.saleDur||60),atZero:AD.saleZero=="repeat"?"repeat":"end",productIds:AD.saleIds||[]};
+function saleTog(id,vid){AD.saleTargets=AD.saleTargets||[];const v=vid||"",i=AD.saleTargets.findIndex(t=>t.id===id&&t.vid===v);i<0?AD.saleTargets.push({id,vid:v}):AD.saleTargets.splice(i,1);draw()}
+async function saleStart(){const body={label:AD.saleLabel||"Limited sale",percentOff:+(AD.salePct||10),durationMin:+(AD.saleDur||60),atZero:AD.saleZero=="repeat"?"repeat":"end",stockLimit:+(AD.saleUnits||0),endAction:AD.saleEnd=="soldout"?"soldout":"base",targets:AD.saleTargets||[]};
 try{await api("/admin/sale/start",{method:"POST",body});await load();toast("Sale started");draw()}catch(e){}}
 async function saleStop(){try{await api("/admin/sale/stop",{method:"POST"});await load();toast("Sale stopped");draw()}catch(e){}}
-function adSale(){const s=V.sale,live=!!s,pick=AD.saleIds||[],shown=V.prods.filter(p=>!p.arch);
-return `<div class="pn"><h3>Limited sale</h3><p class="hint">${live?`Running: ${esc(s.label||"Limited sale")} · ${s.percentOff}% off · ends ${esc(new Date(s.endsAt).toLocaleString("en-PH"))}`:"No sale is running."}</p>
+function adSale(){const s=V.sale,live=!!s,pick=AD.saleTargets||[],on=(id,vid)=>pick.some(t=>t.id===id&&t.vid===(vid||"")),shown=V.prods.filter(p=>!p.arch);
+const status=live?`Running: ${esc(s.label||"Limited sale")} · ${s.percentOff||s.pct}% off${s.left!=null?` · ${s.left} left`:""} · ${s.endAction=="soldout"?"then out of stock":"then base price"} · ends ${esc(new Date(s.endsAt).toLocaleString("en-PH"))}`:"No sale is running.";
+return `<div class="pn"><h3>Limited sale</h3><p class="hint">${status}</p>
 <label class="fld">Name shoppers see<input maxlength="80" value="${esc(AD.saleLabel||"Limited sale")}" oninput="AD.saleLabel=this.value"></label>
 <div class="two2"><label class="fld">Percent off (1–90)<input type="number" min="1" max="90" value="${AD.salePct||10}" oninput="AD.salePct=this.value"></label>
 <label class="fld">Lasts (minutes, up to 10080)<input type="number" min="1" max="10080" value="${AD.saleDur||60}" oninput="AD.saleDur=this.value"></label></div>
+<div class="two2"><label class="fld">Units on sale (0 = no limit)<input type="number" min="0" max="100000" value="${AD.saleUnits||0}" oninput="AD.saleUnits=this.value"><small>The sale ends when these sell out.</small></label>
+<label class="fld">When it ends<select onchange="AD.saleEnd=this.value"><option value="base" ${AD.saleEnd!="soldout"?"selected":""}>Back to base price</option><option value="soldout" ${AD.saleEnd=="soldout"?"selected":""}>Out of stock</option></select></label></div>
 <label class="fld">When the timer hits zero<select onchange="AD.saleZero=this.value"><option value="end" ${AD.saleZero!="repeat"?"selected":""}>End the sale</option><option value="repeat" ${AD.saleZero=="repeat"?"selected":""}>Start it again</option></select></label>
-<p class="hint">Products in this sale</p><div class="chips">${shown.map(p=>`<button type="button" class="chip${pick.includes(p.id)?" on":""}" onclick="saleTog(${p.id})">${esc(p.name)}</button>`).join("")||'<span class="hint">Add products first.</span>'}</div>
+<p class="hint">Products and variations in this sale. Pick a whole product, or just one of its colors or options.</p>
+<div class="chips">${shown.map(p=>{const vs=p.variations||[];return `<div style="width:100%"><button type="button" class="chip${on(p.id,"")?" on":""}" onclick="saleTog(${p.id},'')">${esc(p.name)} · whole product</button>${vs.length?`<div class="chips" style="margin:6px 0 10px 12px">${vs.map(v=>`<button type="button" class="chip${on(p.id,v.id)?" on":""}" onclick="saleTog(${p.id},'${esc(v.id)}')">${esc(v.name)}</button>`).join("")}</div>`:""}</div>`}).join("")||'<span class="hint">Add products first.</span>'}</div>
 <div class="af"><button type="button" onclick="saleStart()">Start sale</button>${live?'<button type="button" class="g" onclick="saleStop()">Stop sale</button>':""}</div></div>`}
 
 /* ---------- the page ---------- */

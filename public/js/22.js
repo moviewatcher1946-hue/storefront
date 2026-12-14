@@ -18,7 +18,7 @@
       document.body.prepend(b);
     }
     const t=Math.floor(ms/1000),clock=pad(Math.floor(t/3600))+":"+pad(Math.floor(t%3600/60))+":"+pad(t%60);
-    const txt=(s.label||"Limited sale")+" · "+(s.pct||s.percentOff)+"% off selected items · ends in ";
+    const txt=(s.label||"Limited sale")+" · "+(s.pct||s.percentOff)+"% off selected items"+(s.left!=null?" · "+s.left+" left":"")+" · ends in ";
     if(b.__t!==txt){b.textContent="";const sp=document.createElement("span");sp.textContent=txt;const c=document.createElement("b");b.append(sp,c);b.__t=txt;b.__c=c}
     b.__c.textContent=clock;
     document.querySelectorAll("[data-salecd]").forEach(e=>{e.textContent=clock});
