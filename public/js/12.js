@@ -23,7 +23,7 @@ return `<article class="arow${p.arch?" off":""}"><div class="at">${p.img?`<img s
 function adProdList(){const q=AD.pq.trim().toLowerCase(),list=V.prods.filter(p=>(AD.pf=="all"||(AD.pf=="low"?!p.arch&&p.stock<=LOW:p.arch))&&(!q||(p.name+" "+(p.cat||"")).toLowerCase().includes(q)));
 if(!V.prods.length)return `<div class="empty"><b>No products yet.</b><br>Add your first product — it only takes a minute.<br><br><button type="button" onclick="edOpen(0)">${ic("plus")}Add product</button></div>`;
 return list.map(adRow).join("")||'<div class="empty">No products match.</div>'}
-const adProducts=()=>`<div class="tb"><div class="sbar"><input type="search" placeholder="Search products" value="${esc(AD.pq)}" oninput="AD.pq=this.value;$('plist').innerHTML=adProdList()"></div><button type="button" onclick="edOpen(0)">${ic("plus")}Add product</button></div>
+const adProducts=()=>`${adSale()}<div class="tb"><div class="sbar"><input type="search" placeholder="Search products" value="${esc(AD.pq)}" oninput="AD.pq=this.value;$('plist').innerHTML=adProdList()"></div><button type="button" onclick="edOpen(0)">${ic("plus")}Add product</button></div>
 <div class="chips scroll">${[["all","All"],["low","Low stock"],["hidden","Hidden"]].map(([k,l])=>`<button type="button" class="chip${AD.pf==k?" on":""}" onclick="AD.pf='${k}';AD.fx=1;draw()">${l} <b>${cntP(k)}</b></button>`).join("")}</div><div id="plist">${adProdList()}</div>`;
 const adStock=(id,el)=>pp(id,{stock:Math.max(0,Math.floor(+el.value||0))}).then(p=>{if(p)toast("Stock saved");draw()});
 const adShow=(id,on)=>pp(id,{arch:!on}).then(p=>{if(p)toast(on?"Now visible in the shop":"Hidden from the shop");draw()});
