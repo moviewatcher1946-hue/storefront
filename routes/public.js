@@ -6,7 +6,7 @@ const { who } = require("../lib/auth");
 const { GID } = require("../lib/config");
 const { CONFIG, AREA, site, geo, pick } = require("../lib/shop");
 const { LIGHT, P } = require("../lib/mappers");
-const { readSale, saleNow } = require("../lib/sale");
+const { readSale, saleNow, settle } = require("../lib/sale");
 
 const router = express.Router();
 router.get("/healthz", (q, s) => s.send("ok"));
@@ -24,6 +24,7 @@ router.get("/api/bootstrap", wrap(async (q, s) => {
   await db.query("insert into settings(k,v) values('views','1') on conflict(k) do update set v=to_jsonb((settings.v#>>'{}')::int+1)");
   const pr = await db.query("select " + LIGHT(adm) + ", (select count(*) from favorites f where f.product_id=p.id)::int as favs, coalesce((select sum((i->>'n')::int) from orders o, jsonb_array_elements(o.items) i where o.status<>'Cancelled' and (i->>'id')::int=p.id),0)::int as sold from products p " + (adm ? "" : "where not p.arch ") + "order by p.id desc");
   const brand = { logo: "/brand/emblem.png", logoClear: "/brand/emblem.png", logoWide: "/brand/wide.png" };
+  await settle();
   const sale = saleNow(await readSale());
   const out = { set: { ...brand, ...st }, fees: st.fees || {}, defaultFee: st.defaultFee ?? 100, area: AREA, gid: GID, user: u && { name: u.name, role: u.role }, prods: pr.rows.map(r => P(r, adm)), sale: sale && { ...sale, serverNow: Date.now() } };
   if (u) out.favs = (await db.query("select product_id from favorites where user_id=$1", [u.id])).rows.map(r => r.product_id);
