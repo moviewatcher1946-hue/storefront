@@ -1,27 +1,27 @@
+databases:
+  - name: storefront-db
+    plan: free
+    databaseName: storefront
+    user: storefront
+
 services:
   - type: web
     name: storefront
     runtime: node
     plan: free
-    # Replace with your actual repo URL if the Blueprint isn't being synced from it directly
-    repo: https://github.com/moviewatcher1946-hue/storefront
-    branch: main
-    buildCommand: npm install && npm run build
+    buildCommand: npm install
     startCommand: npm start
-    healthCheckPath: /
-    autoDeployTrigger: commit
+    healthCheckPath: /healthz
     envVars:
       - key: NODE_VERSION
-        value: "20"
-      - key: ADMIN_EMAILS
-        value: "omcyffinance@gmail.com, ravencastillo258@gmail.com"
+        value: 20
       - key: DATABASE_URL
-        value: "postgresql://storefront_db_zt06_user:wC6G30NNnp2WZcXrO689obPrrfxBgHcC@dpg-dcd1rsnb9u1s73880i7g-a/storefront_db_zt06"
-      - key: GOOGLE_CLIENT_ID
-        value: "919828392414-i42jgbun6p6ffss6qm0gc034sa36rjdr.apps.googleusercontent.com"
-      - key: GOOGLE_CLIENT_SECRET
-        value: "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"
-      - key: GROQ_API_KEY
-        value: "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"
+        fromDatabase:
+          name: storefront-db
+          property: connectionString
       - key: SESSION_SECRET
-        value: "Vh0IybdwXQKdP+uJvNdVEjylQT0gk56aYj35q8yTHEc="
+        generateValue: true
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false

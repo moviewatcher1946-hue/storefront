@@ -33,7 +33,7 @@ function receiptPage(shop, o, url) {
 <h1>${esc(shop)}</h1><small>Official receipt</small>
 <p class="ok">Verified receipt</p>
 <p><b>Order #${o.id}</b><br><small>${esc(when(o.created))} \u00b7 ${o.method == "pickup" ? "Pickup" : "Delivery"} \u00b7 ${esc(o.status)}</small></p>
-<p><b>${esc(o.name)}</b> ${esc(o.phone)}${addr ? `<br>${addr}` : ""}${o.method == "pickup" && o.pickup_at ? `<br>Pickup: ${esc(o.pickup_at)}` : ""}</p>
+<p><b>${esc(o.name)}</b> ${esc(o.phone)}${addr ? `<br>${addr}` : ""}${o.method == "delivery" && o.addr && o.addr.note ? `<br><small>Directions: ${esc(o.addr.note)}</small>` : ""}${o.method == "pickup" && o.pickup_at ? `<br>Pickup: ${esc(o.pickup_at)}` : ""}</p>
 <table><tr><th>Product</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Amount</th></tr>${rows}
 <tr><td colspan="3" class="r">Subtotal</td><td class="r">${money(o.subtotal)}</td></tr>
 ${o.method == "delivery" ? `<tr><td colspan="3" class="r">Delivery fee</td><td class="r">${money(o.fee)}</td></tr>` : ""}

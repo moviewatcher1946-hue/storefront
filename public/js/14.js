@@ -9,6 +9,7 @@ const edVAdd=()=>{AE.vars.push(blankV());edRe();const n=[...$("sheet").querySele
 const edVMany=async el=>{for(const f of [...el.files]){const nm=f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").trim().slice(0,40);AE.vars.push(blankV(nm.charAt(0).toUpperCase()+nm.slice(1),await shrink(f,1200)))}edRe()};
 const edVDel=i=>{if(!AE.vars[i].name&&!AE.vars[i].imageUrl||confirm("Remove this variation?")){AE.vars.splice(i,1);edRe()}};
 const edSize=z=>{const i=AE.sizes.indexOf(z);if(i<0)AE.sizes.push(z);else{AE.sizes.splice(i,1);delete AE.sizeImages[z]}edRe()};
+const edSizeFill=()=>{AE.sizePrices={};for(const z of AE.sizes||[])AE.sizePrices[z]=String(AE.price||"");draw()};
 const edSizePrice=(z,v)=>{AE.sizePrices=AE.sizePrices||{};if(v==="")delete AE.sizePrices[z];else AE.sizePrices[z]=v};
 const edSizeAt=i=>{delete AE.sizeImages[AE.sizes[i]];AE.sizes.splice(i,1);edRe()};
 const edSzImg=async(el,i)=>{const f=el.files[0];if(!f)return;AE.sizeImages[AE.sizes[i]]=await shrink(f,1200);edRe()};

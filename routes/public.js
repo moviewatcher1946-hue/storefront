@@ -10,6 +10,8 @@ const { readSale, saleNow } = require("../lib/sale");
 
 const router = express.Router();
 router.get("/healthz", (q, s) => s.send("ok"));
+/* open /api/version on any site to see whether it is running this version of the files */
+router.get("/api/version", (q, s) => s.set("Cache-Control", "no-store").json({ version: "2026-12-14", features: ["address-reader", "dismissible-banner", "limited-sale", "size-pricing", "e-receipt-qr", "backup-restore", "support-in-sidebar-for-admin"] }));
 /* the browser measures its clock offset against this, once per visit and then every few minutes */
 router.get("/api/time", (q, s) => s.set("Cache-Control", "no-store").json({ now: Date.now() }));
 

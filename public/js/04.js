@@ -8,10 +8,13 @@ if(tw)paths.push("/cities/"+tw.code+"/barangays");fetchGeo(paths);return tw?(G.d
 let ADDR_MANUAL=false;
 function setManual(v){ADDR_MANUAL=!!v;draw()}
 function addr(){return addrList()}
-function addrList(){const a=P.addr,A=AR(),fee=a.city?` · Delivery fee <b>${peso(townFee(a.city))}</b>`:"";
+function addrList(){const a=P.addr,A=AR(),fee=a.city?` · Delivery fee <b>${peso(townFee(a.city))}</b>`:"",line=[a.street,a.brgy,a.city].filter(Boolean).join(", ");
 return `<div class="pn"><h3>Delivery location</h3>
-${a.city?`<p class="geo-s">Delivering to ${esc(a.city)}${fee}</p>`:`<p class="geo-s">Tap “Fill in manually” to choose your municipality and barangay.</p>`}
-<button type="button" class="g" onclick="setManual(${ADDR_MANUAL?"false":"true"})">${ADDR_MANUAL?"Hide address fields":"Fill in manually"}</button>
+<label class="lb">Where should we deliver?<textarea id="fatxt" rows="2" maxlength="400" placeholder="Type your location any way you like, e.g. Pakas, Victoria" oninput="faType(this.value)">${esc(FA.txt)}</textarea></label>
+<p class="geo-s" id="famsg" aria-live="polite">${esc(FA.msg)}</p>
+${a.city?`<p class="geo-s">Delivering to <b>${esc(line)}</b>${fee}</p>`:`<p class="geo-s">Type your location above and Lumix will fill in the address for you.</p>`}
+<label class="lb">Specific directions <small>(optional)</small><textarea id="fadir" rows="2" maxlength="200" placeholder="Helps the rider find you. e.g. Pakas, but where in there? Blue gate beside the sari-sari store, near the basketball court" onchange="P.addr.note=this.value.trim();save()">${esc(a.note||"")}</textarea></label>
+<button type="button" class="g" onclick="setManual(${ADDR_MANUAL?"false":"true"})">${ADDR_MANUAL?"Hide address fields":"Change location manually"}</button>
 ${ADDR_MANUAL?manualFields(a,A):""}</div>`}
 function manualFields(a,A){const hints=brgyHints(a);return `<div id="mapslot" class="mapslot"></div><p class="pinhint" id="pinhint">${pinHint()}</p>
 ${LOCATE_OK?`<button type="button" class="g" onclick="locate()">${ic("pin")}Use my current location</button>`:""}
