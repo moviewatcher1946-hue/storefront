@@ -2,7 +2,7 @@ const setTownFee=(n,v)=>{V.set.townFees={...(V.set.townFees||{})};v===""?delete 
 /* admin: Lumix with full store data (read only) */
 V.achat=V.achat||[];
 const LUMIX_ASKS=["Which orders need action today?","What is low on stock?","How are sales so far?","Which products are hidden?"];
-function adLumix(){setTimeout(renderAdminChat,0);return `<div class="lmx">
+function adLumix(){setTimeout(renderAdminChat,0);return `<div class="inboxwrap"><h2 class="ph">Complaints and problems</h2><p class="hint">Messages from customers who need help. Mark each one as resolved when it is done.</p>${adSupport()}</div><div class="lmx">
 <div class="lmx-head"><div class="lmx-title"><span class="lmx-av">${lumixMark()}</span><h2 class="ph">Ask Lumix</h2></div><p class="hint">Lumix can’t change anything and never sees customer details.</p></div>${V.achat.length?'<button type="button" class="g" onclick="lmxClear()">Clear chat</button>':""}</div>
 <div id="alog" class="lmx-log" aria-live="polite"></div>
 <div class="lmx-asks">${LUMIX_ASKS.map(q=>`<button type="button" class="chip" data-q="${esc(q)}" onclick="askAdmin(this.dataset.q)">${esc(q)}</button>`).join("")}</div>

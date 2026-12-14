@@ -153,6 +153,7 @@ Admins can restore a backup file from Settings, then Backup. Export always inclu
 
 - **No build step.** The browser files are served as they are. This is deliberate. Do not add a bundler without a reason.
 - **The map needs Leaflet from cdnjs.** If it can't load, customers see "The map couldn't load" and cannot pin, so delivery cannot be placed. Test the map on the real host after any CSP change.
+- **Banner and sale are configured in Settings.** The banner (`settings.banner`) has text, icon, button, colors, style (solid, gradient, outline), top or bottom, a show-from and hide-after schedule, and a close option. Links are limited to https or a path on this site. The sale has its own bar message, badge, color, countdown label and optional start time. Both are validated in `cleanBanner()` (`lib/shop.js`) and `routes/admin.js`.
 - **Limited-sale timing is computed on the server.** The browser keeps a clock offset (`V.clockOff`), re-synced every five minutes, so the countdown matches the server.
 - **The AI is optional.** The address reader and Lumix need `GROQ_API_KEY`. The reader still works without it, by matching the typed words to the list.
 - **Old orders keep their saved address.** An order placed before a change may show an old address (for example one with a street). Correct it by hand if needed.

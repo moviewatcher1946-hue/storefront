@@ -11,25 +11,27 @@ const adBackup=()=>`<div class="pn"><h3>Backup</h3><p class="hint">Keep this fil
 <div class="pn"><h3>Restore backup</h3><p class="hint">Adds back or updates items from the file. Nothing is deleted.</p><input type="file" id="bkf" accept=".json,application/json" style="display:none" onchange="bkRestore(this)"><button type="button" onclick="document.getElementById('bkf').click()">Restore from file</button></div>`;
 
 /* ---------- limited sale: start and stop. The server works out the countdown; the shop shows it from the server's clock. ---------- */
-function saleTog(id,vid){AD.saleTargets=AD.saleTargets||[];const v=vid||"",i=AD.saleTargets.findIndex(t=>t.id===id&&t.vid===v);i<0?AD.saleTargets.push({id,vid:v}):AD.saleTargets.splice(i,1);draw()}
-async function saleStart(){const body={label:AD.saleLabel||"Limited sale",percentOff:+(AD.salePct||10),durationMin:+(AD.saleDur||60),atZero:AD.saleZero=="repeat"?"repeat":"end",stockLimit:+(AD.saleUnits||0),endAction:AD.saleEnd=="soldout"?"soldout":"base",targets:AD.saleTargets||[]};
+function saleTog(id){AD.saleIds=AD.saleIds||[];const i=AD.saleIds.indexOf(id);i<0?AD.saleIds.push(id):AD.saleIds.splice(i,1);draw()}
+async function saleStart(){const sd=Date.parse(AD.saleStartAt||"");const body={label:AD.saleLabel||"Limited sale",percentOff:+(AD.salePct||10),durationMin:+(AD.saleDur||60),atZero:AD.saleZero=="repeat"?"repeat":"end",productIds:AD.saleIds||[],message:AD.saleMsg||"",badge:AD.saleBadge||"",color:AD.saleColor||"",countdownLabel:AD.saleCd||"",showCountdown:AD.saleShowCd!==false,startsAt:sd>0?new Date(sd).toISOString():""};
 try{await api("/admin/sale/start",{method:"POST",body});await load();toast("Sale started");draw()}catch(e){}}
 async function saleStop(){try{await api("/admin/sale/stop",{method:"POST"});await load();toast("Sale stopped");draw()}catch(e){}}
-function adSale(){const s=V.sale,live=!!s,pick=AD.saleTargets||[],on=(id,vid)=>pick.some(t=>t.id===id&&t.vid===(vid||"")),shown=V.prods.filter(p=>!p.arch);
-const status=live?`Running: ${esc(s.label||"Limited sale")} · ${s.percentOff||s.pct}% off${s.left!=null?` · ${s.left} left`:""} · ${s.endAction=="soldout"?"then out of stock":"then base price"} · ends ${esc(new Date(s.endsAt).toLocaleString("en-PH"))}`:"No sale is running.";
-return `<div class="pn"><h3>Limited sale</h3><p class="hint">${status}</p>
+function adSale(){const s=V.sale,live=!!s,pick=AD.saleIds||[],shown=V.prods.filter(p=>!p.arch);
+return `<div class="pn"><h3>Limited sale</h3><p class="hint">${live?`Running: ${esc(s.label||"Limited sale")} · ${s.percentOff}% off · ends ${esc(new Date(s.endsAt).toLocaleString("en-PH"))}`:"No sale is running."}</p>
 <label class="fld">Name shoppers see<input maxlength="80" value="${esc(AD.saleLabel||"Limited sale")}" oninput="AD.saleLabel=this.value"></label>
+<label class="fld">Sale bar message (optional, replaces the default)<input maxlength="200" value="${esc(AD.saleMsg||"")}" placeholder="e.g. Christmas drop: 20% off the Institute pins" oninput="AD.saleMsg=this.value"></label>
+<div class="two2"><label class="fld">Badge on products (optional)<input maxlength="24" value="${esc(AD.saleBadge||"")}" placeholder="e.g. Holiday deal" oninput="AD.saleBadge=this.value"></label>
+<label class="fld">Countdown label<input maxlength="30" value="${esc(AD.saleCd||"")}" placeholder="ends in" oninput="AD.saleCd=this.value"></label></div>
+<div class="two2"><label class="fld">Bar color<input type="color" value="${AD.saleColor||"#a73954"}" oninput="AD.saleColor=this.value"></label>
+<label class="fld">Starts at (optional, otherwise now)<input type="datetime-local" value="${AD.saleStartAt||""}" oninput="AD.saleStartAt=this.value"></label></div>
+<label class="fld"><input type="checkbox" ${AD.saleShowCd!==false?"checked":""} onchange="AD.saleShowCd=this.checked"> Show the countdown</label>
 <div class="two2"><label class="fld">Percent off (1–90)<input type="number" min="1" max="90" value="${AD.salePct||10}" oninput="AD.salePct=this.value"></label>
 <label class="fld">Lasts (minutes, up to 10080)<input type="number" min="1" max="10080" value="${AD.saleDur||60}" oninput="AD.saleDur=this.value"></label></div>
-<div class="two2"><label class="fld">Units on sale (0 = no limit)<input type="number" min="0" max="100000" value="${AD.saleUnits||0}" oninput="AD.saleUnits=this.value"><small>The sale ends when these sell out.</small></label>
-<label class="fld">When it ends<select onchange="AD.saleEnd=this.value"><option value="base" ${AD.saleEnd!="soldout"?"selected":""}>Back to base price</option><option value="soldout" ${AD.saleEnd=="soldout"?"selected":""}>Out of stock</option></select></label></div>
 <label class="fld">When the timer hits zero<select onchange="AD.saleZero=this.value"><option value="end" ${AD.saleZero!="repeat"?"selected":""}>End the sale</option><option value="repeat" ${AD.saleZero=="repeat"?"selected":""}>Start it again</option></select></label>
-<p class="hint">Products and variations in this sale. Pick a whole product, or just one of its colors or options.</p>
-<div class="chips">${shown.map(p=>{const vs=p.variations||[];return `<div style="width:100%"><button type="button" class="chip${on(p.id,"")?" on":""}" onclick="saleTog(${p.id},'')">${esc(p.name)} · whole product</button>${vs.length?`<div class="chips" style="margin:6px 0 10px 12px">${vs.map(v=>`<button type="button" class="chip${on(p.id,v.id)?" on":""}" onclick="saleTog(${p.id},'${esc(v.id)}')">${esc(v.name)}</button>`).join("")}</div>`:""}</div>`}).join("")||'<span class="hint">Add products first.</span>'}</div>
+<p class="hint">Products in this sale</p><div class="chips">${shown.map(p=>`<button type="button" class="chip${pick.includes(p.id)?" on":""}" onclick="saleTog(${p.id})">${esc(p.name)}</button>`).join("")||'<span class="hint">Add products first.</span>'}</div>
 <div class="af"><button type="button" onclick="saleStart()">Start sale</button>${live?'<button type="button" class="g" onclick="saleStop()">Stop sale</button>':""}</div></div>`}
 
 /* ---------- the page ---------- */
-const adSettings=()=>{const sub=AD.sub||"look";return `<div class="chips">${[["look","Store look"],["ship","Delivery & pickup"],["backup","Backup"]].map(([k,l])=>`<button type="button" class="chip${sub==k?" on":""}" onclick="AD.sub='${k}';AD.fx=1;draw()">${l}</button>`).join("")}</div>${sub=="ship"?adShip():sub=="backup"?adBackup():adLook()}`};
+const adSettings=()=>{const sub=AD.sub||"look";return `<div class="chips">${[["look","Look & banner"],["ship","Delivery"],["sale","Sales"],["backup","Backup & restore"]].map(([k,l])=>`<button type="button" class="chip${sub==k?" on":""}" onclick="AD.sub='${k}';AD.fx=1;draw()">${l}</button>`).join("")}</div>${sub=="ship"?adShip():sub=="sale"?adSale():sub=="backup"?adBackup():adLook()}`};
 function admin(){if(!isA())return '<div class="pn" style="text-align:center">Admin access only. Use Sign in with a Google account listed as admin.</div>';
 const AL=adReady()?V.orders:[],todo=AL.filter(o=>grp(o)=="todo").length,going=AL.filter(o=>grp(o)=="going").length,low=cntP("low"),sales=AL.filter(o=>o.status!="Cancelled").reduce((a,o)=>a+o.total,0),
 c=(n,l,cls,on)=>on?`<button type="button" class="stat ${cls}" onclick="${on}"><b>${n}</b><span>${l}</span></button>`:`<div class="stat"><b>${n}</b><span>${l}</span></div>`,

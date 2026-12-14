@@ -16,7 +16,7 @@ ${v.imageUrl?"":`<label class="fld">Color dot<input type="color" value="${esc(v.
 function edHtml(){const a=AE,cats=[...new Set(V.prods.map(p=>p.cat).filter(Boolean))],custom=a.sizes.map((z,i)=>[z,i]).filter(([z])=>!SIZES.includes(z));
 return `<div class="sh-bg" onclick="edClose()"></div><div class="sh" role="dialog" aria-modal="true" aria-label="${a.id?"Edit product":"Add product"}">
 <div class="sh-h"><h3>${a.id?"Edit product":"Add a product"}</h3><button type="button" class="g ib" aria-label="Close" onclick="edClose()">${ic("x")}</button></div>
-<div class="sh-body"><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
+<div class="sh-body"><p class="hint" style="margin:0 0 12px"><b>Required:</b> name, price and stock. Everything else is optional.</p><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>
 <section class="sec2"><h4>1. Photos</h4><p class="hint">Shown in the shop.</p>
 <div class="utiles"><div class="capw">${tile(a.img,"edImg(this)","edSet('img','');renderEd()","Main photo","lg")}<small>Main photo</small></div>${a.gallery.map((g,i)=>tile(g,`edGalSet(this,${i})`,`edGalDel(${i})`,"")).join("")}${a.gallery.length<8?tile("","edGalAdd(this)","","More photos","",1):""}</div></section>
 <section class="sec2"><h4>2. Details</h4>

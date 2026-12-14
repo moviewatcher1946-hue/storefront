@@ -29,12 +29,30 @@ try{await api("/admin/products/"+AE.id,{method:"DELETE"});V.prods=V.prods.filter
 addEventListener("keydown",e=>{if(e.key=="Escape"&&AE)edClose()});
 
 /* ---------- store look, delivery, backup ---------- */
-function adLook(){const s=V.set,f=(k,l,h)=>`<label class="fld">${l}<input value="${esc(s[k])}" onchange="V.set['${k}']=this.value;ss();theme()">${h?`<small>${h}</small>`:""}</label>`,
+function adLook(){const s=V.set,bn=s.banner||{on:s.bannerOn,text:s.bannerText},f=(k,l,h)=>`<label class="fld">${l}<input value="${esc(s[k])}" onchange="V.set['${k}']=this.value;ss();theme()">${h?`<small>${h}</small>`:""}</label>`,
 im=(k,l,m,h)=>`<div class="fld">${l}${tile(s[k],`up(this,'${k}',${m})`,`rm('${k}')`,"Add image","lg")}<small>${h}</small></div>`;
 return `<div class="pn"><h3>Name and words</h3><div class="two2">${f("name","Shop name")}${f("tagline","Tagline","Small line under the name")}</div>${f("headline","Homepage headline","Big text on the banner")}${f("footer","Footer text")}</div>
 <div class="pn"><h3>Colors</h3><div class="colors">${[["--purple","Main color","Header, side bar and headings"],["--terra","Button color","Buttons and highlights"],["--plum","Accent color","Sale badges, hearts and prices"],["--cream","Soft background","Warm background areas"]].map(([k,l,h])=>`<label class="fld">${l}<input type="color" value="${esc(s.col[k])}" oninput="V.set.col['${k}']=this.value;ss();theme()"><small>${h}</small></label>`).join("")}</div></div>
 <div class="pn"><h3>Logos and banner</h3><div class="utiles2">${im("logo","Square logo",600,"Icon in the side bar")}${im("logoWide","Wide logo",900,"Shown in the top bar")}${im("logoClear","Transparent logo",600,"For purple areas")}${im("banner","Banner picture",1600,"Right side of the homepage banner")}</div></div>
-<div class="pn"><h3>Store banner</h3><label class="fld"><input type="checkbox" ${s.bannerOn?"checked":""} onchange="V.set.bannerOn=this.checked;ss();theme();draw()"> Show the banner at the top of the shop</label><label class="fld">Title (bold, first line)<input maxlength="120" value="${esc(s.bannerTitle)}" onchange="V.set.bannerTitle=this.value;ss();draw()"></label><label class="fld">Message (press Enter for a new line)<textarea rows="4" maxlength="600" onchange="V.set.bannerBody=this.value;ss();draw()">${esc(s.bannerBody||"")}</textarea><small>Shoppers can close it. A new title or message shows it again to everyone.</small></label></div>
+<div class="pn"><h3>Store banner</h3>
+<label class="fld"><input type="checkbox" ${bn.on?"checked":""} onchange="bnSet('on',this.checked)"> Show the banner</label>
+<label class="fld">Message<input maxlength="200" value="${esc(bn.text||"")}" onchange="bnSet('text',this.value)"></label>
+<div class="two2"><label class="fld">Icon (optional)<input maxlength="4" value="${esc(bn.icon||"")}" onchange="bnSet('icon',this.value)"></label>
+<label class="fld">Button text (optional)<input maxlength="40" value="${esc(bn.linkText||"")}" onchange="bnSet('linkText',this.value)"></label></div>
+<label class="fld">Button link (https://… or a page like /#cart)<input maxlength="300" value="${esc(bn.linkUrl||"")}" onchange="bnSet('linkUrl',this.value)"></label>
+<div class="two2"><label class="fld">Background<input type="color" value="${bn.bg||"#530c6c"}" onchange="bnSet('bg',this.value)"></label>
+<label class="fld">Text color<input type="color" value="${bn.fg||"#ffffff"}" onchange="bnSet('fg',this.value)"></label></div>
+<div class="two2"><label class="fld">Style<select onchange="bnSet('style',this.value)">${["solid","gradient","outline"].map(v=>`<option value="${v}" ${bn.style===v||(!bn.style&&v==="solid")?"selected":""}>${v==="solid"?"Solid":v==="gradient"?"Gradient":"Outline"}</option>`).join("")}</select></label>
+<label class="fld">Position<select onchange="bnSet('position',this.value)"><option value="top" ${bn.position!=="bottom"?"selected":""}>Top of the shop</option><option value="bottom" ${bn.position==="bottom"?"selected":""}>Bottom of the screen</option></select></label></div>
+<div class="two2"><label class="fld">Show from (optional)<input type="datetime-local" value="${bnLocal(bn.startsAt)}" onchange="bnSet('startsAt',bnFromLocal(this.value))"></label>
+<label class="fld">Hide after (optional)<input type="datetime-local" value="${bnLocal(bn.endsAt)}" onchange="bnSet('endsAt',bnFromLocal(this.value))"></label></div>
+<label class="fld"><input type="checkbox" ${bn.dismissible!==false?"checked":""} onchange="bnSet('dismissible',this.checked)"> Shoppers can close it</label>
+<p class="hint">Changing the message or link shows it again to everyone who closed the old one.</p></div>
 <div class="pn"><h3>Homepage tiles</h3><div class="utiles3">${[0,1,2].map(i=>{const p=(s.promos||[])[i]||{};return `<div class="fld"><b>Tile ${i+1}</b>${tile(p.img,`imgT(this,${i})`,`rmT(${i})`,"Add image","")}<input placeholder="Title" value="${esc(p.t)}" onchange="pm(${i},'t',this.value)"><input placeholder="Subtitle" value="${esc(p.s)}" onchange="pm(${i},'s',this.value)"></div>`}).join("")}</div></div>
 <div class="pn"><details><summary class="sum2">Terms &amp; Privacy pages</summary><label class="fld" style="margin-top:12px">Terms &amp; Conditions<textarea rows="8" onchange="V.set.terms=this.value;ss()">${esc(s.terms)}</textarea></label><label class="fld">Privacy Policy<textarea rows="8" onchange="V.set.privacy=this.value;ss()">${esc(s.privacy)}</textarea></label></details></div>
 `}
+
+/* banner form helpers: set one field, save (debounced), and convert to and from the date box's local time */
+function bnSet(k,v){V.set.banner={...(V.set.banner||{on:V.set.bannerOn,text:V.set.bannerText}),[k]:v};ss();theme();draw()}
+function bnLocal(iso){if(!iso)return"";const d=new Date(iso);if(isNaN(d))return"";const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())}
+function bnFromLocal(v){const t=Date.parse(v);return v&&t>0?new Date(t).toISOString():""}

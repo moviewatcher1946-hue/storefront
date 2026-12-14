@@ -6,7 +6,7 @@ const { need } = require("../lib/auth");
 const { PAY } = require("../lib/config");
 const { AREA, townOf, coord, site } = require("../lib/shop");
 const { O } = require("../lib/mappers");
-const { readSale, saleNow, saleHits, settle } = require("../lib/sale");
+const { readSale, saleNow } = require("../lib/sale");
 
 const router = express.Router();
 
@@ -46,9 +46,8 @@ router.post("/api/orders", lim(30), need(), wrap(async (q, s) => {
   const c = await db.connect();
   try {
     await c.query("begin");
-    const saleRow = await readSale(c, true); /* locked for this order: units are counted one order at a time */
-    const sale = saleNow(saleRow); /* worked out from the stored end time, never from the browser */
-    const items = [...b.items].sort((x, y) => ((x && x.id) | 0) - ((y && y.id) | 0)); let sub = 0, saleUnits = 0; const lines = [];
+    const sale = saleNow(await readSale()); /* worked out from the stored end time, never from the browser */
+    const items = [...b.items].sort((x, y) => ((x && x.id) | 0) - ((y && y.id) | 0)); let sub = 0; const lines = [];
     for (const it of items) {
       if (!it || typeof it != "object") throw bad("Bad item");
       const id = it.id | 0, n = Math.min(99, int(it.n)); if (!n) throw bad("Bad quantity");
@@ -68,10 +67,7 @@ router.post("/api/orders", lim(30), need(), wrap(async (q, s) => {
       /* price always comes from the database, never from the browser: a size price replaces the base price, the sale discount applies to that, a variation modifier stacks on top */
       const sp = size && p.size_prices ? p.size_prices[size] : undefined;
       const base = sp != null && sp !== "" && Number.isFinite(Number(sp)) ? Number(sp) : Number(p.price);
-      const hit = saleHits(sale, id, v ? v.id : "");
-      if (hit && sale.left != null && saleUnits + n > sale.left) throw bad("Only " + sale.left + " left at the sale price for " + p.name);
-      if (hit) saleUnits += n;
-      const onSale = hit ? sale.pct : 0;
+      const onSale = sale && sale.ids.includes(id) ? sale.pct : 0;
       const discounted = onSale ? num(base * (100 - onSale) / 100) : base;
       const rawPrice = discounted + (v ? v.priceModifier : 0);
       if (rawPrice < 0) throw bad(p.name + " has an invalid option price");
@@ -81,10 +77,6 @@ router.post("/api/orders", lim(30), need(), wrap(async (q, s) => {
       lines.push({ id, name: p.name, descr, v: v ? v.name : "", vid: v ? v.id : "", size, n, price }); sub += price * n;
     }
     sub = num(sub);
-    if (sale && saleUnits) { /* count the units sold on sale; the sale ends here when its stock limit is reached */
-      await c.query("update settings set v=$1 where k='sale'", [JSON.stringify({ ...saleRow, soldCount: (saleRow.soldCount || 0) + saleUnits })]);
-      await settle(c);
-    }
     const r = await c.query(
       "insert into orders(user_id,name,phone,method,addr,pickup_at,pay,note,items,subtotal,fee,total,status) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) returning *",
       [q.u.id, name, phone, m, addr && JSON.stringify(addr), pickup, b.pay, str(b.note, 300), JSON.stringify(lines), sub, fee, sub + fee, /^(Cash on Delivery|Pay at Pickup)$/.test(b.pay) ? "Pending" : "Awaiting payment"]);
