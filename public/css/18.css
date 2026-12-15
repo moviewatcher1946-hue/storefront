@@ -65,9 +65,11 @@
 .fld:has(> input[type=checkbox]){display:flex;align-items:center;gap:8px;font-weight:500}
 .fld:has(> input[type=checkbox]) input{width:auto;margin:0}
 
-/* ===== admin front page editor: drag parts (double right-click the front page to start) ===== */
+/* ===== admin front page editor: drag parts or whole sections (double right-click the front page to start) ===== */
 .hed{cursor:move;touch-action:none;outline:2px dashed rgba(255,255,255,.7);outline-offset:4px;user-select:none}
 .tiles .tl.hed{outline-color:var(--plum)}
+.blk{position:relative}
+.blk.hed{outline-offset:6px}
 #hebar{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--purple);color:#fff;padding:10px 12px 10px 16px;border-radius:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:0 8px 24px #0005;font-size:14px;max-width:calc(100% - 24px)}
 #hebar button{min-height:36px;padding:8px 14px}
 
