@@ -75,9 +75,14 @@
 .sec.cg{margin:22px 0 10px;padding-top:0;border:0;gap:12px}
 .sec.cg h2{font-size:20px}
 .sec.cg+.gr{margin-top:0}
+.gr+.sec.cg{margin-top:16px}
 
 /* ===== categories share the rows: each category is a block, blocks sit side by side and wrap; cards keep a fixed size ===== */
-/* the wrapper is a plain row of blocks; each block is only as wide as its cards */
-.cgwrap{display:flex;flex-wrap:wrap;gap:0 28px;align-items:flex-start}
-.cgb{flex:0 0 auto;min-width:0;max-width:100%}
-.cgb>.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,250px));gap:16px}
+/* each block is exactly as wide as its cards (up to 3 across), blocks wrap onto the next row */
+.cgwrap{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:flex-start}
+.cgb{flex:0 0 auto;width:calc(var(--n,1)*250px + (var(--n,1) - 1)*16px)}
+.cgb>.gr{display:grid;grid-template-columns:repeat(var(--n,1),250px);gap:16px}
+@media(max-width:720px){.cgb{width:100%}.cgb>.gr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* while the admin is dragging banner parts, they may move past the banner edge */
+.hero:has(.hed){overflow:visible}
