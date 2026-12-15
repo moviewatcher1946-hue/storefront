@@ -95,3 +95,8 @@
 /* only the sidebars stay in place. The header and the sale bar scroll away with the page. */
 .top{position:static}
 .saleban{position:static}
+
+/* ===== product cards: all cards the same size; the button always sits at the bottom ===== */
+.pc{display:flex;flex-direction:column;height:100%}
+.pc h4{min-height:2.6em}
+.pc>button:last-child{margin-top:auto!important}
