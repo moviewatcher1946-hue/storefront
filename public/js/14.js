@@ -29,7 +29,7 @@ try{await api("/admin/products/"+AE.id,{method:"DELETE"});V.prods=V.prods.filter
 addEventListener("keydown",e=>{if(e.key=="Escape"&&AE)edClose()});
 
 /* ---------- store look, delivery, backup ---------- */
-function adLook(){const s=V.set,bn=s.banner||{on:s.bannerOn,text:s.bannerText},f=(k,l,h)=>`<label class="fld">${l}<input value="${esc(s[k])}" onchange="V.set['${k}']=this.value;ss();theme()">${h?`<small>${h}</small>`:""}</label>`,
+function adLook(){const s=V.set,bn=s.notice||(typeof s.banner=="object"&&s.banner)||{on:s.bannerOn,text:s.bannerText},f=(k,l,h)=>`<label class="fld">${l}<input value="${esc(s[k])}" onchange="V.set['${k}']=this.value;ss();theme()">${h?`<small>${h}</small>`:""}</label>`,
 im=(k,l,m,h)=>`<div class="fld">${l}${tile(s[k],`up(this,'${k}',${m})`,`rm('${k}')`,"Add image","lg")}<small>${h}</small></div>`;
 return `<div class="pn"><h3>Name and words</h3><div class="two2">${f("name","Shop name")}${f("tagline","Tagline","Small line under the name")}</div>${f("headline","Homepage headline","Big text on the banner")}${f("footer","Footer text")}</div>
 <div class="pn"><h3>Colors</h3><div class="colors">${[["--purple","Main color","Header, side bar and headings"],["--terra","Button color","Buttons and highlights"],["--plum","Accent color","Sale badges, hearts and prices"],["--cream","Soft background","Warm background areas"]].map(([k,l,h])=>`<label class="fld">${l}<input type="color" value="${esc(s.col[k])}" oninput="V.set.col['${k}']=this.value;ss();theme()"><small>${h}</small></label>`).join("")}</div></div>
@@ -45,7 +45,7 @@ return `<div class="pn"><h3>Name and words</h3><div class="two2">${f("name","Sho
 <div class="two2"><label class="fld">Background<input type="color" value="${bn.bg||"#530c6c"}" onchange="bnSet('bg',this.value)"></label>
 <label class="fld">Text color<input type="color" value="${bn.fg||"#ffffff"}" onchange="bnSet('fg',this.value)"></label></div>
 <div class="two2"><label class="fld">Style<select onchange="bnSet('style',this.value)">${["solid","gradient","outline"].map(v=>`<option value="${v}" ${bn.style===v||(!bn.style&&v==="solid")?"selected":""}>${v==="solid"?"Solid":v==="gradient"?"Gradient":"Outline"}</option>`).join("")}</select></label>
-<label class="fld">Position<select onchange="bnSet('position',this.value)"><option value="top" ${bn.position!=="bottom"?"selected":""}>Top of the shop</option><option value="bottom" ${bn.position==="bottom"?"selected":""}>Bottom of the screen</option></select></label></div>
+<label class="fld">Position<select onchange="bnSet('position',this.value)"><option value="top" ${bn.position!=="bottom"&&bn.position!=="products"?"selected":""}>Top of the shop, above the banner</option><option value="products" ${bn.position==="products"?"selected":""}>Just before the products</option><option value="bottom" ${bn.position==="bottom"?"selected":""}>Bottom of the screen</option></select></label></div>
 <div class="two2"><label class="fld">Show from (optional)<input type="datetime-local" value="${bnLocal(bn.startsAt)}" onchange="bnSet('startsAt',bnFromLocal(this.value))"></label>
 <label class="fld">Hide after (optional)<input type="datetime-local" value="${bnLocal(bn.endsAt)}" onchange="bnSet('endsAt',bnFromLocal(this.value))"></label></div>
 <label class="fld"><input type="checkbox" ${bn.dismissible!==false?"checked":""} onchange="bnSet('dismissible',this.checked)"> Shoppers can close it</label>
@@ -55,6 +55,6 @@ return `<div class="pn"><h3>Name and words</h3><div class="two2">${f("name","Sho
 `}
 
 /* banner form helpers: set one field, save (debounced), and convert to and from the date box's local time */
-function bnSet(k,v){V.set.banner={...(V.set.banner||{on:V.set.bannerOn,text:V.set.bannerText}),[k]:v};ss();theme();draw()}
+function bnSet(k,v){V.set.notice={...(V.set.notice||(typeof V.set.banner=="object"&&V.set.banner)||{on:V.set.bannerOn,text:V.set.bannerText}),[k]:v};ss();theme();draw()}
 function bnLocal(iso){if(!iso)return"";const d=new Date(iso);if(isNaN(d))return"";const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())}
 function bnFromLocal(v){const t=Date.parse(v);return v&&t>0?new Date(t).toISOString():""}
