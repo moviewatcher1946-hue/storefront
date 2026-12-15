@@ -127,3 +127,11 @@
 .pc .pi{height:120px}
 .pc h4{font-size:15px}
 }
+
+/* ===== middle column: forced wide on large screens (1280px and up). Narrow side columns, less page padding. ===== */
+@media(min-width:1280px){
+body .page{padding-left:40px!important;padding-right:40px!important}
+body .home{grid-template-columns:240px minmax(0,1fr) 220px!important;gap:24px!important}
+body .home>.side,body .side{width:220px!important}
+body .hero{min-height:520px!important}
+}
