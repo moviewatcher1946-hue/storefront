@@ -64,3 +64,19 @@
 /* checkbox rows: keep the box and its words on one line (the field grid would split them) */
 .fld:has(> input[type=checkbox]){display:flex;align-items:center;gap:8px;font-weight:500}
 .fld:has(> input[type=checkbox]) input{width:auto;margin:0}
+
+/* ===== admin banner editor: drag the banner parts (double right-click to start) ===== */
+.hed{cursor:move;touch-action:none;outline:2px dashed rgba(255,255,255,.7);outline-offset:4px;user-select:none}
+.tiles .tl.hed{outline-color:var(--plum)}
+#hebar{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--purple);color:#fff;padding:10px 12px 10px 16px;border-radius:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:0 8px 24px #0005;font-size:14px;max-width:calc(100% - 24px)}
+#hebar button{min-height:36px;padding:8px 14px}
+
+/* ===== category groups on the shop page: sit closer together, no empty band between them ===== */
+.sec.cg{margin:22px 0 10px;padding-top:0;border:0;gap:12px}
+.sec.cg h2{font-size:20px}
+.sec.cg+.gr{margin-top:0}
+.gr+.sec.cg{margin-top:16px}
+
+/* ===== category rows: cards stretch to fill the width, so no empty space at the right ===== */
+.gr{display:flex;flex-wrap:wrap;gap:16px}
+.gr>.pc{flex:1 1 250px;min-width:0}
