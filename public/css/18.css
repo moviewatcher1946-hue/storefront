@@ -109,3 +109,7 @@
 .hero h1{max-width:760px}
 .tl{min-height:220px}
 }
+
+/* while editing the front page, moved pictures show in full: no edge fade, no clipping at the box edge */
+.home:has(.hed) .tl>img,.home:has(.hed) .bn{-webkit-mask-image:none!important;mask-image:none!important;overflow:visible}
+.home:has(.hed) .tl{overflow:visible!important}
