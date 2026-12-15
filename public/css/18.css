@@ -96,11 +96,6 @@
 .top{position:static}
 .saleban{position:static}
 
-/* ===== product cards: all cards the same size; the button always sits at the bottom ===== */
-.pc{display:flex;flex-direction:column;height:100%}
-.pc h4{min-height:2.6em}
-.pc>button:last-child{margin-top:auto!important}
-
 /* ===== front page middle column: wider and taller on large screens; sidebars take less width (1280px and up) ===== */
 @media(min-width:1280px){
 .home{grid-template-columns:260px minmax(0,1fr) 240px;gap:24px}
@@ -113,3 +108,22 @@
 /* while editing the front page, moved pictures show in full: no edge fade, no clipping at the box edge */
 .home:has(.hed) .tl>img,.home:has(.hed) .bn{-webkit-mask-image:none!important;mask-image:none!important;overflow:visible}
 .home:has(.hed) .tl{overflow:visible!important}
+
+/* ===== product cards: one size everywhere (desktop and phone), button always at the bottom ===== */
+:root{--pc-w:250px;--pc-h:470px}
+.pc{width:var(--pc-w);height:var(--pc-h);display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
+.gr{grid-template-columns:repeat(auto-fill,var(--pc-w))}
+.rowx>.pc{flex:0 0 var(--pc-w)}
+.pc .pi{flex:0 0 auto;height:150px;margin-bottom:12px}
+.pc h4{min-height:2.6em;max-height:2.6em;overflow:hidden;margin:0 0 4px}
+.pc .pp{min-height:2em}
+.pc .sp-list,.pc .sws small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc .sws{min-height:46px}
+.pc>button:last-child{margin-top:auto!important}
+@media(max-width:720px){
+:root{--pc-w:100%;--pc-h:400px}
+.gr,.cgb>.gr{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rowx>.pc{flex:0 0 170px;width:170px}
+.pc .pi{height:120px}
+.pc h4{font-size:15px}
+}
