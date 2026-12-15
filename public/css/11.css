@@ -1,7 +1,7 @@
 .side a.box{color:inherit;text-decoration:none;cursor:pointer}.side .box{overflow:hidden}.side .im{min-height:0}.side .box small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;text-align:left;line-height:1.3}
 @media(max-width:720px){#lmap{height:280px}}
 /* ================= DESKTOP SIZING (tune the numbers here) =================
-   Phones are untouched (everything above 720px only). Two steps: laptops 1024px+, big monitors 1440px+. */
+   Phones are untouched (everything above 720px only). Two steps: laptops 1024px+, large screens 1280px+. */
 @media(min-width:1024px){
 body{font-size:16px}
 .shell{grid-template-columns:76px 1fr}.rail a{height:72px}.rail .lg{height:72px}.rail a svg{width:25px;height:25px}.rail .lg img{width:46px;height:46px}.rail .bd{top:16px;right:16px;font-size:11px;padding:0 6px}
@@ -24,7 +24,7 @@ button{padding:11px 20px;font-size:16px}input,select,textarea{padding:11px 14px;
 .modal>div{max-width:440px;padding:32px}#cookie{left:96px;max-width:440px}#toast{font-size:16px;padding:13px 24px}
 #foot{padding:44px 34px;font-size:17px}#foot b{font-size:24px}
 }
-@media(min-width:1440px){
+@media(min-width:1280px){
 body{font-size:17px}
 .shell{grid-template-columns:84px 1fr}.page{padding:34px 56px 72px}
 .home{grid-template-columns:320px minmax(0,1fr) 280px;gap:26px}.side{width:280px}.side .box{height:290px}
