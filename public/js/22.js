@@ -17,7 +17,7 @@
       b=document.createElement("div");b.id="saleban";b.setAttribute("role","status");b.className="saleban";
       document.body.prepend(b);
     }
-    const t=Math.floor(ms/1000),clock=pad(Math.floor(t/3600))+":"+pad(Math.floor(t%3600/60))+":"+pad(t%60);
+    const t=Math.floor(ms/1000),dd=Math.floor(t/86400),clock=(dd>0?dd+"d ":"")+pad(Math.floor(t%86400/3600))+":"+pad(Math.floor(t%3600/60))+":"+pad(t%60);
     const txt=(s.message||((s.label||"Limited sale")+" · "+(s.pct||s.percentOff)+"% off selected items"))+(s.showCountdown===false?"":" · "+(s.countdownLabel||"ends in")+" ");
     if(b.__t!==txt){b.textContent="";const sp=document.createElement("span");sp.textContent=txt;const c=document.createElement("b");b.append(sp,c);b.__t=txt;b.__c=c}
     b.__c.textContent=clock;b.__c.style.display=s.showCountdown===false?"none":"";if(s.color)b.style.background=s.color;else b.style.background="";

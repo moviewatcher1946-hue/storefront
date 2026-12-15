@@ -10,15 +10,15 @@ function setManual(v){ADDR_MANUAL=!!v;draw()}
 function addr(){return addrList()}
 function addrList(){const a=P.addr,A=AR(),fee=a.city?` · Delivery fee <b>${peso(townFee(a.city))}</b>`:"",line=[a.brgy,a.city].filter(Boolean).join(", ");
 return `<div class="pn"><h3>Delivery location</h3>
-<label class="lb">Where should we deliver? <b aria-hidden="true" style="color:#c0392b">*</b><textarea aria-required="true" id="fatxt" rows="2" maxlength="400" placeholder="Type your location any way you like, e.g. Pakas, Victoria" oninput="faType(this.value)">${esc(FA.txt)}</textarea></label>
+<label class="lb"><span>Where should we deliver? <b aria-hidden="true" style="color:#c0392b">*</b></span><textarea aria-required="true" id="fatxt" rows="2" maxlength="400" placeholder="e.g. Pakas, Victoria" oninput="faType(this.value)">${esc(FA.txt)}</textarea></label>
 <p class="geo-s" id="famsg" aria-live="polite">${esc(FA.msg)}</p>
-<p class="geo-s"><b>Pin your exact spot on the map (required), so the rider can find you.</b></p><div id="mapslot" class="mapslot" aria-label="Delivery map"></div><p class="pinhint" id="pinhint">${pinHint()}</p>
+<div id="mapslot" class="mapslot" aria-label="Delivery map"></div><p class="pinhint" id="pinhint">${pinHint()}</p>
 ${a.city?`<p class="geo-s">Delivering to <b>${esc(line)}</b>${fee}</p>`:``}
-<label class="lb">Specific directions <small>(optional)</small><textarea id="fadir" rows="2" maxlength="200" placeholder="Helps the rider find you. e.g. Pakas, but where in there? Blue gate beside the sari-sari store, near the basketball court" onchange="P.addr.note=this.value.trim();save()">${esc(a.note||"")}</textarea></label>
+<label class="lb">Specific directions <small>(optional)</small><textarea id="fadir" rows="1" maxlength="200" placeholder="e.g. Blue gate beside the sari-sari store" onchange="P.addr.note=this.value.trim();save()">${esc(a.note||"")}</textarea></label>
 <button type="button" class="g" onclick="setManual(${ADDR_MANUAL?"false":"true"})">${ADDR_MANUAL?"Hide address fields":"Change location manually"}</button>
 ${ADDR_MANUAL?manualFields(a,A):""}</div>`}
 function manualFields(a,A){const hints=brgyHints(a);return `
-${LOCATE_OK?`<button type="button" class="g" onclick="locate()">${ic("pin")}Use my current location</button>`:""}
+<button type="button" class="g" onclick="locate()">${ic("pin")}Use my current location</button>
 <div class="row" style="margin-top:12px">
 <label class="locked">Region<select disabled aria-disabled="true" title="Fixed: we only deliver here"><option>${esc(A.region)}</option></select></label>
 <label class="locked">Province<select disabled aria-disabled="true" title="Fixed: we only deliver here"><option>${esc(A.province)}</option></select></label>

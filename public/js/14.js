@@ -34,9 +34,11 @@ im=(k,l,m,h)=>`<div class="fld">${l}${tile(s[k],`up(this,'${k}',${m})`,`rm('${k}
 return `<div class="pn"><h3>Name and words</h3><div class="two2">${f("name","Shop name")}${f("tagline","Tagline","Small line under the name")}</div>${f("headline","Homepage headline","Big text on the banner")}${f("footer","Footer text")}</div>
 <div class="pn"><h3>Colors</h3><div class="colors">${[["--purple","Main color","Header, side bar and headings"],["--terra","Button color","Buttons and highlights"],["--plum","Accent color","Sale badges, hearts and prices"],["--cream","Soft background","Warm background areas"]].map(([k,l,h])=>`<label class="fld">${l}<input type="color" value="${esc(s.col[k])}" oninput="V.set.col['${k}']=this.value;ss();theme()"><small>${h}</small></label>`).join("")}</div></div>
 <div class="pn"><h3>Logos and banner</h3><div class="utiles2">${im("logo","Square logo",600,"Icon in the side bar")}${im("logoWide","Wide logo",900,"Shown in the top bar")}${im("logoClear","Transparent logo",600,"For purple areas")}${im("banner","Banner picture",1600,"Right side of the homepage banner")}</div></div>
-<div class="pn"><h3>Store banner</h3>
-<label class="fld"><input type="checkbox" ${bn.on?"checked":""} onchange="bnSet('on',this.checked)"> Show the banner</label>
-<label class="fld">Message<input maxlength="200" value="${esc(bn.text||"")}" onchange="bnSet('text',this.value)"></label>
+<div class="pn"><h3>Announcement</h3>
+<label class="fld"><input type="checkbox" ${bn.on?"checked":""} onchange="bnSet('on',this.checked)"> Show the announcement</label>
+<label class="fld">Shown as<select onchange="bnSet('display',this.value)"><option value="card" ${bn.display!=="bar"?"selected":""}>Announcement card, in the page</option><option value="bar" ${bn.display==="bar"?"selected":""}>Thin bar, top of the page</option></select></label>
+<label class="fld">Title (optional)<input maxlength="80" value="${esc(bn.title||"")}" onchange="bnSet('title',this.value)"></label>
+<label class="fld">Announcement text<input maxlength="200" value="${esc(bn.text||"")}" onchange="bnSet('text',this.value)"></label>
 <div class="two2"><label class="fld">Icon (optional)<input maxlength="4" value="${esc(bn.icon||"")}" onchange="bnSet('icon',this.value)"></label>
 <label class="fld">Button text (optional)<input maxlength="40" value="${esc(bn.linkText||"")}" onchange="bnSet('linkText',this.value)"></label></div>
 <label class="fld">Button link (https://… or a page like /#cart)<input maxlength="300" value="${esc(bn.linkUrl||"")}" onchange="bnSet('linkUrl',this.value)"></label>
@@ -47,7 +49,7 @@ return `<div class="pn"><h3>Name and words</h3><div class="two2">${f("name","Sho
 <div class="two2"><label class="fld">Show from (optional)<input type="datetime-local" value="${bnLocal(bn.startsAt)}" onchange="bnSet('startsAt',bnFromLocal(this.value))"></label>
 <label class="fld">Hide after (optional)<input type="datetime-local" value="${bnLocal(bn.endsAt)}" onchange="bnSet('endsAt',bnFromLocal(this.value))"></label></div>
 <label class="fld"><input type="checkbox" ${bn.dismissible!==false?"checked":""} onchange="bnSet('dismissible',this.checked)"> Shoppers can close it</label>
-<p class="hint">Changing the message or link shows it again to everyone who closed the old one.</p></div>
+<p class="hint"></p></div>
 <div class="pn"><h3>Homepage tiles</h3><div class="utiles3">${[0,1,2].map(i=>{const p=(s.promos||[])[i]||{};return `<div class="fld"><b>Tile ${i+1}</b>${tile(p.img,`imgT(this,${i})`,`rmT(${i})`,"Add image","")}<input placeholder="Title" value="${esc(p.t)}" onchange="pm(${i},'t',this.value)"><input placeholder="Subtitle" value="${esc(p.s)}" onchange="pm(${i},'s',this.value)"></div>`}).join("")}</div></div>
 <div class="pn"><details><summary class="sum2">Terms &amp; Privacy pages</summary><label class="fld" style="margin-top:12px">Terms &amp; Conditions<textarea rows="8" onchange="V.set.terms=this.value;ss()">${esc(s.terms)}</textarea></label><label class="fld">Privacy Policy<textarea rows="8" onchange="V.set.privacy=this.value;ss()">${esc(s.privacy)}</textarea></label></details></div>
 `}

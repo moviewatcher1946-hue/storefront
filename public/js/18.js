@@ -1,13 +1,13 @@
-async function sendSupport(){const v=id=>$(id).value.trim(),b=$("sb"),tr=(V.supPrefill||{}).transcript,incl=!!tr&&!!($("sincl")&&$("sincl").checked),body={name:v("sn"),contact:v("sc"),topic:$("st").value,message:v("sm")};
+async function sendSupport(){const v=id=>$(id).value.trim(),b=$("sb"),tr=(V.supPrefill||{}).transcript,incl=false,body={name:v("sn"),contact:v("sc"),topic:$("st").value,message:v("sm")};
 if(body.name.length<2)return toast("Enter your name");if(body.contact.length<5)return toast("Enter a mobile number or email we can reach you on");if(body.message.length<10)return toast("Tell us a little more (at least 10 characters)");if(incl)body.message=(body.message+"\n\n— Chat with Lumix —\n"+tr.slice(0,1500)).slice(0,2000);
 b.disabled=true;try{await api("/support",{method:"POST",body});V.supPrefill=null;V.chat=[];toast("Thanks! We’ve got your message.");go("support");draw()}catch(e){}finally{b.disabled=false}}
 function adShip(){const s=V.set,pk=s.pickup||{},A=AR(),
 pt=(k,l,h)=>`<label class="fld">${l}<input value="${esc(pk[k])}" onchange="V.set.pickup={...V.set.pickup,${k}:this.value};ss()">${h?`<small>${h}</small>`:""}</label>`;
 return `<div class="pn"><h3>Delivery fees</h3><label class="fld" style="margin:0 0 12px"><input type="checkbox" ${s.mapFull?"checked":""} onchange="setMapFull(this.checked)"> Show the full map to customers (off = Oriental Mindoro only)</label><p class="hint">Delivery is limited to <b>${esc(A.province)}</b> (${esc(A.region)}). Region and province are fixed on the shop page. Set the fee for each municipality. Leave a box empty to use the standard fee.</p>
-<label class="fld" style="max-width:280px">Standard fee (₱)<input type="number" inputmode="decimal" min="0" value="${V.defaultFee}" onchange="V.defaultFee=+this.value;V.set.defaultFee=V.defaultFee;ss();draw()"><small>Used for any municipality without its own fee.</small></label>
+<label class="fld" style="max-width:280px">Standard fee (₱)<input type="number" inputmode="decimal" min="0" value="${V.defaultFee}" onchange="V.defaultFee=+this.value;V.set.defaultFee=V.defaultFee;ss();draw()"><small></small></label>
 <div class="regs">${A.towns.map(t=>`<label class="fld">${esc(t.name)} (₱)<input type="number" inputmode="decimal" min="0" placeholder="${V.defaultFee}" value="${(s.townFees||{})[t.name]??""}" onchange="setTownFee('${esc(t.name)}',this.value)"></label>`).join("")}</div></div>
 <div class="pn"><h3>Pickup</h3><div class="two2">${pt("name","Pickup place","e.g. Our school booth")}${pt("hours","Pickup hours","e.g. Mon–Fri, 12–1 PM")}</div>${pt("addr","Pickup address")}</div>`}
-const adBackup=()=>`<div class="pn"><h3>Backup</h3><p class="hint">Keep this file somewhere safe.</p><button type="button" onclick="bk()">${ic("dl")}Download backup</button></div>
+const adBackup=()=>`<div class="pn"><h3>Backup</h3><p class="hint"></p><button type="button" onclick="bk()">${ic("dl")}Download backup</button></div>
 <div class="pn"><h3>Restore backup</h3><p class="hint">Adds back or updates items from the file. Nothing is deleted.</p><input type="file" id="bkf" accept=".json,application/json" style="display:none" onchange="bkRestore(this)"><button type="button" onclick="document.getElementById('bkf').click()">Restore from file</button></div>`;
 
 /* ---------- limited sale: start and stop. The server works out the countdown; the shop shows it from the server's clock. ---------- */
@@ -31,7 +31,7 @@ return `<div class="pn"><h3>Limited sale</h3><p class="hint">${live?`Running: ${
 <div class="af"><button type="button" onclick="saleStart()">Start sale</button>${live?'<button type="button" class="g" onclick="saleStop()">Stop sale</button>':""}</div></div>`}
 
 /* ---------- the page ---------- */
-const adSettings=()=>{const sub=AD.sub||"look";return `<div class="chips">${[["look","Look & banner"],["ship","Delivery"],["sale","Sales"],["backup","Backup & restore"]].map(([k,l])=>`<button type="button" class="chip${sub==k?" on":""}" onclick="AD.sub='${k}';AD.fx=1;draw()">${l}</button>`).join("")}</div>${sub=="ship"?adShip():sub=="sale"?adSale():sub=="backup"?adBackup():adLook()}`};
+const adSettings=()=>{const sub=AD.sub||"look";return `<div class="chips">${[["look","Look & banner"],["ship","Delivery"],["sale","Sales"],["backup","Backup & restore"]].map(([k,l])=>`<button type="button" class="chip${sub==k?" on":""}" onclick="AD.sub='${k}';AD.fx=1;draw()">${l}</button>`).join("")}</div>${sub=="ship"?adShip():sub=="sale"?adSale():sub=="backup"?adBackup():adLook()}${sub=="look"?adSupportContact():""}`};
 function admin(){if(!isA())return '<div class="pn" style="text-align:center">Admin access only. Use Sign in with a Google account listed as admin.</div>';
 const AL=adReady()?V.orders:[],todo=AL.filter(o=>grp(o)=="todo").length,going=AL.filter(o=>grp(o)=="going").length,low=cntP("low"),sales=AL.filter(o=>o.status!="Cancelled").reduce((a,o)=>a+o.total,0),
 c=(n,l,cls,on)=>on?`<button type="button" class="stat ${cls}" onclick="${on}"><b>${n}</b><span>${l}</span></button>`:`<div class="stat"><b>${n}</b><span>${l}</span></div>`,

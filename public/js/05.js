@@ -29,6 +29,8 @@ MP.map.on("click",e=>setPin(e.latlng.lat,e.latlng.lng));if(has)putMarker(+a.lat,
 /* admin switch: rebuild the map so the change shows at once */
 function setMapFull(v){V.set.mapFull=!!v;ss();if(MP.map){MP.map.remove();MP.map=null}MP.mk=null;MP.circle=null;if(MP.el&&MP.el.parentNode)MP.el.parentNode.removeChild(MP.el);MP.el=null;draw()}
 function mountMap(){const sl=$("mapslot");if(!sl)return;
+/* on a phone, ask for the GPS position once, when the map first shows and no pin is set yet */
+if(LOCATE_OK&&!P.addr.lat&&!window.__autoLoc){window.__autoLoc=1;setTimeout(()=>{if(!P.addr.lat)locate()},400)}
 if(!MP.el){MP.el=document.createElement("div");MP.el.id="lmap";MP.el.setAttribute("role","application");MP.el.setAttribute("aria-label","Delivery map. Tap the map to place your pin.")}
 sl.appendChild(MP.el);
 if(MP.map){MP.map.invalidateSize();if(P.addr.lat&&P.addr.lng)putMarker(+P.addr.lat,+P.addr.lng);return}

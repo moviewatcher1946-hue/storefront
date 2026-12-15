@@ -21,10 +21,10 @@ function migrateAddr(){const a=P.addr||{};if(!V.area)return;const t=a.city&&town
 if(a.city&&!t)P.addr={...a,city:"",brgy:""};else if(t&&t.name!==a.city)P.addr={...a,city:t.name};
 if(P.addr.rc||P.addr.cityc||P.addr.brgyc){const{rc,provc,cityc,brgyc,...r}=P.addr;P.addr=r}save()}
 const setTown=n=>setA({city:n,region:AR().region,prov:AR().province,brgy:""});
-function pinHint(){const a=P.addr;if(!(a.lat&&a.lng)){if(MP.note)return `<span class="bad">That spot is outside ${esc(AR().province)}. We only deliver there. Tap the map inside the province to set your pin.</span>`;return "Tap the map to drop your pin."+(LOCATE_OK?" Or use your current location.":"");}
+function pinHint(){const a=P.addr;if(!(a.lat&&a.lng)){if(MP.note)return `<span class="bad">That spot is outside ${esc(AR().province)}. We only deliver there. Tap the map inside the province to set your pin.</span>`;return "";}
 const lat=+a.lat,lng=+a.lng,rg=MP.rg||{},n=nearest(lat,lng),clr=` · <a onclick="clearPin()">Remove pin</a>`,acc=MP.acc>150?`<br><span class="bad">Your device found you only within about ${MP.acc>=1000?(MP.acc/1000).toFixed(1)+" km":Math.round(MP.acc)+" m"}, which is common on computers. Drag the pin to your exact spot.</span>`:"";
 if(rg.status=="outside")return `<span class="bad">That pin is in ${esc(rg.name)}. We only deliver within ${esc(AR().province)}.</span>${clr}`;
 if(!inArea(lat,lng))return `<span class="bad">That pin is outside ${esc(AR().province)}. We only deliver within the province.</span>${clr}`;
 if(rg.status=="loading")return `Pin saved · Looking up your address…${clr}${acc}`;
-if(rg.status=="ok")return `Pin saved · <b>${esc(rg.town)}</b>${rg.brgy?", "+esc(rg.brgy):""}${clr}${acc}<br><small>Not right? Drag the pin or choose your municipality below.</small>`;
+if(rg.status=="ok")return `Pin saved · <b>${esc(rg.town)}</b>${rg.brgy?", "+esc(rg.brgy):""}${clr}${acc}<br><small></small>`;
 return `Pin saved · We couldn’t look up the address${n?`. Closest town centre (approximate): <b>${esc(n.name)}</b>${a.city==n.name?"":` (<a onclick="setTown('${esc(n.name)}')">use ${esc(n.name)}</a>)`}`:""}${clr}${acc}`}

@@ -1,5 +1,5 @@
 function payHtml(v){
-if(/GCash/.test(v))return '<div style="margin-top:12px;text-align:center"><img src="/gcash-qr.svg" alt="GCash QR code" style="width:180px;max-width:100%"><p style="margin:8px 0 0"><small>Scan to pay, then place your order. Our team confirms your payment before we prepare it.</small></p></div>';
+if(/GCash/.test(v))return '<div style="margin-top:12px;text-align:center"><img src="/gcash-qr.svg" alt="GCash QR code" style="width:180px;max-width:100%"><p style="margin:8px 0 0"><small>Scan to pay, then place your order.</small></p></div>';
 if(v=="Cash on Delivery")return '<div style="margin-top:12px;text-align:center"><img src="/cod.svg" alt="" style="width:72px"><p style="margin:6px 0 0"><small>Pay the rider in cash when your order arrives.</small></p></div>';
 return "";}
 function payHint(){const e=$("ph");if(e)e.innerHTML=payHtml($("pay").value)}

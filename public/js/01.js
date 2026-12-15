@@ -4,7 +4,7 @@ const PAY={delivery:["GCash QR","Cash on Delivery"],pickup:["GCash QR","Pay at P
 const STEPS={delivery:["Pending","Packed","Out for delivery","Delivered"],pickup:["Pending","Packed","Ready for pickup","Picked up"]};
 /* V = server data. P = this browser only (cart, address, session). G = Philippine location lists (PSGC). */
 let V={set:{promos:[{},{},{}],pickup:{},col:{...COL}},prods:[],orders:[],fees:{},defaultFee:100,views:0,gid:"",ol:0},S={q:"",cat:"",max:""};
-let P={recent:[],cart:[],user:null,token:"",addr:{},ck:null,toured:0,m:"delivery",ct:{},pk:"",note:""};
+let P={recent:[],cart:[],user:null,token:"",addr:{},ck:null,m:"delivery",ct:{},pk:"",note:""};
 /* the free-text address box: FA.txt is what the customer typed, FA.msg is the status line under it */
 const FA={txt:"",msg:"",t:0,seq:0};
 const G={data:{},lists:{}};

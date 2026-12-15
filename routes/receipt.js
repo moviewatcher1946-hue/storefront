@@ -94,7 +94,7 @@ ${isDelivery ? `<div><span>Delivery fee</span><span>${money(o.fee)}</span></div>
 <div class="grand"><span>Total</span><span>${money(o.total)}</span></div>
 </div>
 <div class="paid">Paid by: ${esc(o.pay)} · Status: ${esc(o.status)}</div>
-<div class="verify"><div id="qr"></div><div><div class="vtxt">Scan to verify</div><small>This QR code checks that the receipt is genuine. It shows no personal details.</small></div></div>
+<div class="verify"><div id="qr"></div><div><div class="vtxt">Scan to verify</div><small>Checks that this receipt is genuine.</small></div></div>
 <div class="foot">Thank you for shopping with ${esc(shop)}</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
