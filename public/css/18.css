@@ -100,3 +100,12 @@
 .pc{display:flex;flex-direction:column;height:100%}
 .pc h4{min-height:2.6em}
 .pc>button:last-child{margin-top:auto!important}
+
+/* ===== front page middle column: wider and taller on large screens; sidebars take less width (1280px and up) ===== */
+@media(min-width:1280px){
+.home{grid-template-columns:260px minmax(0,1fr) 240px;gap:24px}
+.side{width:240px}
+.hero{min-height:520px;padding:64px 72px}
+.hero h1{max-width:760px}
+.tl{min-height:220px}
+}
