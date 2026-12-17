@@ -1,10 +1,8 @@
 /* store banner: the text and on/off come from the admin. Closing it hides it in this browser only;
    a changed message has a new key, so it shows again. Nothing is positioned over other layers. */
 const bannerKey=s=>{let h=0;for(const c of String(s||""))h=(h*31+c.charCodeAt(0))|0;return "bn-"+(h>>>0).toString(36)};
-function promoBanner(where="top"){
-  const s=V.set||{},b=s.notice||(s.banner&&typeof s.banner=="object"?s.banner:null)||{on:s.bannerOn,text:s.bannerText,style:"solid",position:"top",align:"center",dismissible:true};
-  const slot=b.position=="products"?"products":"top";
-  if(slot!=where)return "";
+function promoBanner(){
+  const s=V.set||{},b=s.banner||{on:s.bannerOn,text:s.bannerText,style:"solid",position:"top",align:"center",dismissible:true};
   const now=Date.now()+(V.clockOff||0);
   if(!b.on||!String(b.text||"").trim())return "";
   if(b.startsAt&&Date.parse(b.startsAt)>now)return "";
@@ -31,15 +29,15 @@ cats=[...new Set(A.map(p=>p.cat).filter(Boolean))],deals=L.filter(p=>p.was>p.pri
 side=(t,p)=>`<h3>${t}</h3>${p?`<a class="box" href="#product/${p.id}" aria-label="Open ${esc(p.name)}">`:'<div class="box">'}<div class="im">${p&&p.img?`<img loading="lazy" src="${esc(p.img)}" alt="">`:""}</div>${p?`<small>${esc(p.name)}</small>`:'<small class="mute">Items you view appear here</small>'}${p?"</a>":"</div>"}`;
 $("sg").innerHTML=A.map(p=>`<option value="${esc(p.name)}">`).join("");
 const pr=s.promos||[],hl=esc(s.headline||s.name||""),faq=q&&/ship|deliver|pick|pay|gcash|cod|return/.test(q)?'<div class="pn" style="margin-top:16px">Choose delivery or pickup at checkout.</div>':"";
-return `${promoBanner("top")}<div class="home"><div class="box cats">${["",...cats].map(c=>`<a class="${S.cat==c?"on":""}" onclick="S.cat='${esc(c)}';draw()">${c?esc(c):"All products"}${ic("grid").replace(/<path[^>]*>/,'<path d="M9 6l6 6-6 6"/>')}</a>`).join("")}</div>
+return `${promoBanner()}<div class="home"><div class="box cats">${["",...cats].map(c=>`<a class="${S.cat==c?"on":""}" onclick="S.cat='${esc(c)}';draw()">${c?esc(c):"All products"}${ic("grid").replace(/<path[^>]*>/,'<path d="M9 6l6 6-6 6"/>')}</a>`).join("")}</div>
 <div><div class="hero"><div class="hc"><small>${esc(s.tagline)}</small><h1>${hl}</h1><button onclick="document.getElementById('all').scrollIntoView()">Browse products</button></div>${s.banner?`<img class="bn" src="${esc(s.banner)}" alt="">`:(adm?'<div class="dz">Upload a banner image</div>':"")}${adm?chg("up(this,'banner',1600)"):""}</div>
 <div class="tiles box" style="border-top:0">${[0,1,2].map(i=>`<div class="tl${pr[i]&&(pr[i].t||pr[i].s)?"":" nt"}" style="--i:${i}">${esc(pr[i]&&pr[i].t)}<span>${esc(pr[i]&&pr[i].s)}</span>${pr[i]&&pr[i].img?`<img src="${esc(pr[i].img)}" alt="" loading="lazy">`:""}${adm?`<div class="tlctl">${chg("imgT(this,"+i+")")}${pr[i]&&pr[i].img?`<button type="button" class="rmT" onclick="rmT(${i})">Remove</button>`:""}</div>`:""}</div>`).join("")}</div></div>
 <div class="side">${side("Recently Viewed",rec,"Items you view appear here")}</div></div>${faq}
-${promoBanner("products")}${(()=>{const sl=V.sale,on=sl&&A.filter(p=>saleOf(p)&&p.stock>0);return on&&on.length&&!q?`<div class="blk" data-blk="sale"><div class="sec salesec"><h2>${esc(sl.label||"Limited sale")}</h2><span class="salepill">${esc(sl.badge||((sl.pct||sl.percentOff)+"% off"))}</span><span class="salecd" data-salecd>--:--:--</span></div><div class="rowx">${on.map(card).join("")}</div></div>`:""})()}
-${grouped&&pick.length?`<div class="blk" data-blk="picks"><div class="sec"><h2>Front page picks</h2><span style="color:var(--mute)">Most loved &amp; best sellers</span></div><div class="rowx">${pick.map(card).join("")}</div></div>`:""}
-${deals.length?`<div class="blk" data-blk="deals"><div class="sec"><h2>Deals of the Day</h2><span class="cd" id="cd"></span><a onclick="S.max='';S.cat='';draw()">View All Deals</a></div><div class="rowx">${deals.map(card).join("")}</div></div>`:""}
-<div class="blk" data-blk="all"><div class="sec" id="all"><h2>${S.cat?esc(S.cat):"All products"}</h2><span style="color:var(--mute)">${L.length} item${L.length==1?"":"s"}</span><span style="margin-left:auto"><input type="number" placeholder="Max price (₱)" value="${esc(S.max)}" onchange="S.max=this.value;draw()" style="width:150px"></span></div>
-${grouped?cgroups(L):`<div class="gr">${L.map(card).join("")}</div>`}${L.length?"":`<div class="pn" style="text-align:center">${A.length?"No products match your filters.":adm?"No products yet. Add your first one in Admin.":"Products are coming soon."}</div>`}</div>`}
+${(()=>{const sl=V.sale,on=sl&&A.filter(p=>saleOf(p)&&p.stock>0);return on&&on.length&&!q?`<div class="sec salesec"><h2>${esc(sl.label||"Limited sale")}</h2><span class="salepill">${esc(sl.badge||((sl.pct||sl.percentOff)+"% off"))}</span><span class="salecd" data-salecd>--:--:--</span></div><div class="rowx">${on.map(card).join("")}</div>`:""})()}
+${grouped&&pick.length?`<div class="sec"><h2>Front page picks</h2><span style="color:var(--mute)">Most loved &amp; best sellers</span></div><div class="rowx">${pick.map(card).join("")}</div>`:""}
+${deals.length?`<div class="sec"><h2>Deals of the Day</h2><span class="cd" id="cd"></span><a onclick="S.max='';S.cat='';draw()">View All Deals</a></div><div class="rowx">${deals.map(card).join("")}</div>`:""}
+<div class="sec" id="all"><h2>${S.cat?esc(S.cat):"All products"}</h2><span style="color:var(--mute)">${L.length} item${L.length==1?"":"s"}</span><span style="margin-left:auto"><input type="number" placeholder="Max price (₱)" value="${esc(S.max)}" onchange="S.max=this.value;draw()" style="width:150px"></span></div>
+${grouped?cgroups(L):`<div class="gr">${L.map(card).join("")}</div>`}${L.length?"":`<div class="pn" style="text-align:center">${A.length?"No products match your filters.":adm?"No products yet. Add your first one in Admin.":"Products are coming soon."}</div>`}`}
 function tick(){const e=$("cd");if(!e)return;const n=new Date,m=new Date(n);m.setHours(24,0,0,0);let s=Math.floor((m-n)/1e3);const p=x=>String(x).padStart(2,"0");e.textContent=p(Math.floor(s/3600))+" : "+p(Math.floor(s%3600/60))+" : "+p(s%60)+" Left"}setInterval(tick,1000);
 /* product detail page: #product/<id> */
 const curP=()=>PD[D.id]||V.prods.find(x=>x.id==D.id);
