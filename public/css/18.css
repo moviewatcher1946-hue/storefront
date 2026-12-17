@@ -88,7 +88,7 @@
 
 /* ===== front page: the category sidebar stays in place while the page scrolls ===== */
 .home>.cats{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 116px);overflow:auto}
-@media(max-width:720px){.home>.cats{position:static;max-height:none;overflow:visible}}
+@media(max-width:720px){.home>.cats{position:static;max-height:none;overflow-x:auto}#foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}}
 /* while editing the front page, parts may be dragged past their box */
 .home:has(.hed) .hero,.home:has(.hed) .tiles .tl{overflow:visible}
 
