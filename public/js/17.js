@@ -6,7 +6,7 @@ async function askAI(text){const i=$("chatq"),t=((text!=null?text:(i&&i.value))|
   try{const d=await api("/support/chat",{method:"POST",body:{messages:V.chat.slice(-10).map(m=>({role:m.role,content:m.text}))}});V.chat.push({role:"assistant",text:d.reply,handoff:!d.handled})}
   catch(e){V.chat.push({role:"assistant",text:"I couldn’t answer just now.",handoff:true})}
   finally{V.chatBusy=0;if(b)b.disabled=false;renderChat();const q=$("chatq");if(q&&!LOCATE_OK)q.focus({preventScroll:true})}}
-function support(h){if(h==="support/help")return supHelp();if(h==="support/contact")return supForm();if(h==="support/more")return supMore();return supHelp()}
+function support(h){if(h==="support/help")return supHelp();if(h==="support/contact")return supForm();if(h==="support/more")return supMore();return supChat()}
 /* page 1 */
 function supChat(){return `<div class="sup-head"><h2 class="ph">Help &amp; Support</h2></div>
 <section class="chatcard chatfull" aria-label="Chat with Lumix"><header class="chathead"><span class="lav lmx-av">${lumixMark()}</span><div><b>Lumix</b><small><i class="dot"></i></small></div><button type="button" class="g chatmore" onclick="go('support/more');draw()">More options</button></header>
