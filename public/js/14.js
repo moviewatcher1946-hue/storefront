@@ -6,7 +6,7 @@ const edGalDel=i=>{AE.gallery.splice(i,1);edRe()};
 const edVImg=async(el,i)=>{const f=el.files[0];if(!f)return;AE.vars[i].imageUrl=await shrink(f,1200);edRe()};
 const blankV=(name="",imageUrl="")=>({id:"",name,colorHex:"",imageUrl,priceModifier:0,stockCount:""});
 const edVAdd=()=>{AE.vars.push(blankV());edRe();const n=[...$("sheet").querySelectorAll("input[data-n]")].pop();if(n){n.scrollIntoView({block:"center"});n.focus()}};
-const edVMany=async el=>{for(const f of [...el.files]){const nm=f.name.replace(/\\.[^.]+$/,"").replace(/[-_]+/g," ").trim().slice(0,40);AE.vars.push(blankV(nm.charAt(0).toUpperCase()+nm.slice(1),await shrink(f,1200)))}edRe()};
+const edVMany=async el=>{for(const f of [...el.files]){const nm=f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").trim().slice(0,40);AE.vars.push(blankV(nm.charAt(0).toUpperCase()+nm.slice(1),await shrink(f,1200)))}edRe()};
 const edVDel=i=>{if(!AE.vars[i].name&&!AE.vars[i].imageUrl||confirm("Remove this variation?")){AE.vars.splice(i,1);edRe()}};
 const edSize=z=>{const i=AE.sizes.indexOf(z);if(i<0)AE.sizes.push(z);else{AE.sizes.splice(i,1);delete AE.sizeImages[z]}edRe()};
 const edSizeFill=()=>{AE.sizePrices={};for(const z of AE.sizes||[])AE.sizePrices[z]=String(AE.price||"");draw()};
@@ -24,7 +24,7 @@ variations:a.vars.map(v=>({id:v.id,name:v.name.trim(),colorHex:v.imageUrl?"":v.c
 try{if(a.id){const p=await api("/admin/products/"+a.id,{method:"PATCH",body});delete PD[a.id];delete PL[a.id];const t=V.prods.find(x=>x.id==a.id);t?Object.assign(t,p):V.prods.unshift(p)}else V.prods.unshift(await api("/admin/products",{method:"POST",body}));
 edClose(1);draw();toast("Product saved")}catch(err){if(AE){AE.busy=0;AE.err=err.message||"Could not save. Please try again.";renderEd()}}}
 function edClose(force){if(AE&&AE.dirty&&!force&&!confirm("Close without saving your changes?"))return;AE=null;const s=$("sheet");s&&s.remove();document.body.classList.remove("noscroll")}
-async function edDelete(){if(!confirm("Delete “"+AE.name+"” for good? This can’t be undone.\\n\\nTip: to just take it off the shop for now, use the Visible switch instead."))return;
+async function edDelete(){if(!confirm("Delete “"+AE.name+"” for good? This can’t be undone.\n\nTip: to just take it off the shop for now, use the Visible switch instead."))return;
 try{await api("/admin/products/"+AE.id,{method:"DELETE"});V.prods=V.prods.filter(x=>x.id!=AE.id);edClose(1);draw();toast("Product deleted")}catch(e){}}
 addEventListener("keydown",e=>{if(e.key=="Escape"&&AE)edClose()});
 
