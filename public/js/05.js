@@ -10,7 +10,7 @@ const t=townIn(d),other=d.municipality||d.town||d.city||d.county||"";
 if(!t&&other){MP.rg={status:"outside",name:other};return showHint()}
 if(!t){MP.rg={status:"fail"};return showHint()}
 const b=brgyOf(d),next={...a,city:t.name,region:AR().region,prov:AR().province};
-if(b&&(!a.brgy||a.brgyAuto)){next.brgy=b;next.brgyAuto=1}if(d.road&&!a.street)next.street=d.road;if(/^\\d{4}$/.test(d.postcode||"")&&!a.zip)next.zip=d.postcode;
+if(b&&(!a.brgy||a.brgyAuto)){next.brgy=b;next.brgyAuto=1}if(d.road&&!a.street)next.street=d.road;if(/^\d{4}$/.test(d.postcode||"")&&!a.zip)next.zip=d.postcode;
 P.addr=next;save();MP.rg={status:"ok",town:t.name,brgy:next.brgy||""};draw()},700)}
 function setPin(lat,lng,zoom,acc){
 /* a spot outside the delivery province is never saved or shown: the map stays on the province and the customer is told why */
