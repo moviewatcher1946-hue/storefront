@@ -1,5 +1,5 @@
 async function sendSupport(){const v=id=>$(id).value.trim(),b=$("sb"),tr=(V.supPrefill||{}).transcript,incl=false,body={name:v("sn"),contact:v("sc"),topic:$("st").value,message:v("sm")};
-if(body.name.length<2)return toast("Enter your name");if(body.contact.length<5)return toast("Enter a mobile number or email we can reach you on");if(body.message.length<10)return toast("Tell us a little more (at least 10 characters)");if(incl)body.message=(body.message+"\n\n— Chat with Lumix —\n"+tr.slice(0,1500)).slice(0,2000);
+if(body.name.length<2)return toast("Enter your name");if(body.contact.length<5)return toast("Enter a mobile number or email we can reach you on");if(body.message.length<10)return toast("Tell us a little more (at least 10 characters)");if(incl)body.message=(body.message+"\\n\\n— Chat with Lumix —\\n"+tr.slice(0,1500)).slice(0,2000);
 b.disabled=true;try{await api("/support",{method:"POST",body});V.supPrefill=null;V.chat=[];toast("Thanks! We’ve got your message.");go("support");draw()}catch(e){}finally{b.disabled=false}}
 function adShip(){const s=V.set,pk=s.pickup||{},A=AR(),
 pt=(k,l,h)=>`<label class="fld">${l}<input value="${esc(pk[k])}" onchange="V.set.pickup={...V.set.pickup,${k}:this.value};ss()">${h?`<small>${h}</small>`:""}</label>`;
