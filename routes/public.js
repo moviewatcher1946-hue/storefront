@@ -40,7 +40,7 @@ router.get("/api/products/:id", wrap(async (q, s) => {
 
 const geoRoute = mk => wrap(async (q, s) => {
   const c = q.params.code;
-  if (c !== undefined && !/^\\d{1,12}$/.test(c)) throw bad("Bad code");
+  if (c !== undefined && !/^\d{1,12}$/.test(c)) throw bad("Bad code");
   const list = pick(await geo(mk(c))); /* only a successful answer may be cached: an error must never be stored for a day */
   s.set("Cache-Control", "public, max-age=86400").json(list);
 });

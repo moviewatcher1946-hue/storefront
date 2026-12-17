@@ -49,7 +49,7 @@ const words = s => String(s || "").toLowerCase().split(/[^a-z0-9]+/).filter(Bool
 /* every word in the answer must appear in the typed text, so the AI cannot add anything */
 const onlyTyped = (value, typedWords) => {
   /* keep each piece only if all of its words were typed; a made-up label (e.g. "Brgy") is dropped, the rest stays */
-  return String(value).split(/[\\s,]+/).filter(piece => {
+  return String(value).split(/[\s,]+/).filter(piece => {
     const w = words(piece);
     return w.length && w.every(x => typedWords.has(x));
   }).join(" ");
@@ -79,7 +79,7 @@ router.post("/api/address/parse", lim(30), wrap(async (q, s) => {
     "- If the municipality or barangay is not clearly in the text, return an empty string for it. Never guess.",
     "- Municipality must be one of the municipalities in the DELIVERY AREA list. If the text names none of them, return an empty string.",
     "- Postal code is a 4-digit number that appears in the text, otherwise empty.",
-    "OUTPUT: Reply with ONLY a JSON object and no other text: {\\"barangay\\": \\"\\", \\"municipality\\": \\"\\", \\"postal_code\\": \\"\\"}."
+    "OUTPUT: Reply with ONLY a JSON object and no other text: {\"barangay\": \"\", \"municipality\": \"\", \"postal_code\": \"\"}."
   ].join("\n");
 
   /* the AI is optional: if it is missing or fails, the local matching below still works from the list */
@@ -94,7 +94,7 @@ router.post("/api/address/parse", lim(30), wrap(async (q, s) => {
       });
       const j = r.ok ? await r.json().catch(() => ({})) : {};
       const content = String((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "").trim();
-      const parsed = JSON.parse(content.replace(/^```(?:json)?\\s*/i, "").replace(/\\s*```$/, ""));
+      const parsed = JSON.parse(content.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, ""));
       if (parsed && typeof parsed === "object") out = parsed;
     } catch (e) { out = {}; }
   }
@@ -111,7 +111,7 @@ router.post("/api/address/parse", lim(30), wrap(async (q, s) => {
     if (list.length) {
       barangay = matchBarangay(text, list) || matchBarangay(str(out.barangay, 80), list);
       const said = str(out.barangay, 80);
-      if (!barangay && said) warning = "\\u201c" + said + "\\u201d is not a barangay in " + town.name + ". Check the municipality, or pick the barangay from the list.";
+      if (!barangay && said) warning = "\u201c" + said + "\u201d is not a barangay in " + town.name + ". Check the municipality, or pick the barangay from the list.";
     } else {
       barangay = onlyTyped(str(out.barangay, 80), typed); /* list unavailable: keep only words the customer typed */
     }
@@ -121,7 +121,7 @@ router.post("/api/address/parse", lim(30), wrap(async (q, s) => {
   s.json({
     barangay,
     municipality: town ? town.name : "",
-    postal_code: /^\\d{4}$/.test(zip) && typed.has(zip) ? zip : "",
+    postal_code: /^\d{4}$/.test(zip) && typed.has(zip) ? zip : "",
     warning
   });
 }));
