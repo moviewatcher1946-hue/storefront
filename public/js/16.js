@@ -12,7 +12,7 @@ function lumixMark(size,bare){const d=size?` width="${size}" height="${size}"`:"
 if(bare)return `<svg viewBox="6.6 5.2 80 80"${d} aria-hidden="true" focusable="false">${sh("#3f0a52")}</svg>`;
 const id="lmxg"+(++LMXN);
 return `<svg viewBox="0 0 64 64"${d} aria-hidden="true" focusable="false"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a2a8f"/><stop offset="1" stop-color="#3f0a52"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#${id})"/><g transform="translate(32 32) scale(.62) translate(-46.6 -45.2)">${sh("#fff")}</g></svg>`}
-const GREETING="Hi, I’m Lumix, ready to help! Ask me about delivery, fees, payment or pickup, or pick a quick option below.";
+const GREETING="Hi, I’m Lumix. Ask about delivery, fees, payment or pickup.";
 const SEND_ICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11.5l18-8-7.5 17-2.5-6.5z" fill="#fff"/></svg>';
 function renderChat(){const el=$("chatlog");if(!el)return;
   if(!V.chat.length)V.chat.push({role:"assistant",text:GREETING,greet:1});
