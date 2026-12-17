@@ -65,83 +65,14 @@
 .fld:has(> input[type=checkbox]){display:flex;align-items:center;gap:8px;font-weight:500}
 .fld:has(> input[type=checkbox]) input{width:auto;margin:0}
 
-/* ===== admin front page editor: drag parts or whole sections (double right-click the front page to start) ===== */
-.hed{cursor:move;touch-action:none;outline:2px dashed rgba(255,255,255,.7);outline-offset:4px;user-select:none}
-.tiles .tl.hed{outline-color:var(--plum)}
-.blk{position:relative}
-.blk.hed{outline-offset:6px}
-#hebar{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--purple);color:#fff;padding:10px 12px 10px 16px;border-radius:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:0 8px 24px #0005;font-size:14px;max-width:calc(100% - 24px)}
-#hebar button{min-height:36px;padding:8px 14px}
-
-/* ===== category groups on the shop page: sit closer together, no empty band between them ===== */
-.sec.cg{margin:22px 0 10px;padding-top:0;border:0;gap:12px}
-.sec.cg h2{font-size:20px}
-.sec.cg+.gr{margin-top:0}
-.gr+.sec.cg{margin-top:16px}
-
-/* ===== categories share the rows: each category is a block, blocks sit side by side and wrap; cards keep a fixed size ===== */
-/* each block is exactly as wide as its cards (up to 3 across), blocks wrap onto the next row */
-.cgwrap{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:flex-start}
-.cgb{flex:0 0 auto;width:calc(var(--n,1)*250px + (var(--n,1) - 1)*16px)}
-.cgb>.gr{display:grid;grid-template-columns:repeat(var(--n,1),250px);gap:16px}
-@media(max-width:720px){.cgb{width:100%}.cgb>.gr{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-/* ===== front page: the category sidebar stays in place while the page scrolls ===== */
-.home>.cats{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 116px);overflow:auto}
-@media(max-width:720px){.home>.cats{position:static;max-height:none;overflow-x:auto}#foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}}
-
-/* phones: the hero grows to fit its title (no cut-off letters), and the tiles grow so their buttons are never clipped */
-@media(max-width:720px){.hero{height:auto!important;min-height:250px!important;overflow:visible!important;display:flex;flex-direction:column;justify-content:flex-end}.hero h1{font-size:26px!important;line-height:1.12!important;margin:6px 0 0!important}.tiles .tl{height:auto!important;min-height:150px}}
-
-/* phones: the sale bar is a compact strip (about 36px, not 74px); the timer stays on the same line */
-@media(max-width:720px){.saleban{padding:6px 10px;padding-top:calc(6px + env(safe-area-inset-top,0px));font-size:12px;line-height:1.3;gap:4px 8px;justify-content:center}.saleban span{min-width:0}.saleban b{font-size:12px;padding:1px 8px;white-space:nowrap;letter-spacing:.02em}}
-
-/* phones: the small links get a bigger invisible tap area (no change to how anything looks or is laid out) */
-@media(max-width:720px){.annc-link,.pl,.br{position:relative}.annc-link::after,.pl::after,.br::after{content:"";position:absolute;inset:-12px -8px}}
-
-/* while editing the front page, parts may be dragged past their box */
-.home:has(.hed) .hero,.home:has(.hed) .tiles .tl{overflow:visible}
-
-/* only the sidebars stay in place. The header and the sale bar scroll away with the page. */
-.top{position:static}
-.saleban{position:static}
-
-/* ===== front page middle column: wider and taller on large screens; sidebars take less width (1280px and up) ===== */
-@media(min-width:1280px){
-.home{grid-template-columns:260px minmax(0,1fr) 240px;gap:24px}
-.side{width:240px}
-.hero{min-height:520px;padding:64px 72px}
-.hero h1{max-width:760px}
-.tl{min-height:220px}
-}
-
-/* while editing the front page, moved pictures show in full: no edge fade, no clipping at the box edge */
-.home:has(.hed) .tl>img,.home:has(.hed) .bn{-webkit-mask-image:none!important;mask-image:none!important;overflow:visible}
-.home:has(.hed) .tl{overflow:visible!important}
-
-/* ===== product cards: one size everywhere (desktop and phone), button always at the bottom ===== */
-:root{--pc-w:250px;--pc-h:470px}
-.pc{width:var(--pc-w);height:var(--pc-h);display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
-.gr{grid-template-columns:repeat(auto-fill,var(--pc-w))}
-.rowx>.pc{flex:0 0 var(--pc-w)}
-.pc .pi{flex:0 0 auto;height:150px;margin-bottom:12px}
-.pc h4{min-height:2.6em;max-height:2.6em;overflow:hidden;margin:0 0 4px}
-.pc .pp{min-height:2em}
-.pc .sp-list,.pc .sws small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pc .sws{min-height:46px}
-.pc>button:last-child{margin-top:auto!important}
-@media(max-width:720px){
-:root{--pc-w:100%;--pc-h:400px}
-.gr,.cgb>.gr{grid-template-columns:repeat(2,minmax(0,1fr))}
-.rowx>.pc{flex:0 0 170px;width:170px}
-.pc .pi{height:120px}
-.pc h4{font-size:15px}
-}
-
-/* ===== middle column: forced wide on large screens (1280px and up). Narrow side columns, less page padding. ===== */
-@media(min-width:1280px){
-body .page{padding-left:40px!important;padding-right:40px!important}
-body .home{grid-template-columns:240px minmax(0,1fr) 220px!important;gap:24px!important}
-body .home>.side,body .side{width:220px!important}
-body .hero{min-height:520px!important}
+/* location page: GPS button and Done button sit in the layout, with consistent spacing */
+.locrow{margin:12px 0 18px}
+.locrow .g{min-height:44px;padding:0 18px}
+.locpage{max-width:880px}
+.locfoot{display:flex;justify-content:flex-end;margin-top:18px}
+.locfoot button{min-width:150px;min-height:46px;padding:0 22px}
+@media (max-width:600px){
+ .locrow .g{width:100%}
+ .locfoot button{width:100%}
+ .locpage{padding-bottom:96px}
 }
