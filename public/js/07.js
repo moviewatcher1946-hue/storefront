@@ -1,8 +1,8 @@
-/* store banner: the text and on/off come from the admin and are saved on the server. Closing it hides it until this tab is reloaded;
+/* announcement: the text and on/off come from the admin and are saved on the server. Closing it hides it until this tab is reloaded;
    a changed message has a new key, so it shows again. Nothing is positioned over other layers. */
 const bannerKey=s=>{let h=0;for(const c of String(s||""))h=(h*31+c.charCodeAt(0))|0;return "bn-"+(h>>>0).toString(36)};
 function promoBanner(){
-  const s=V.set||{},b=s.banner||{on:s.bannerOn,text:s.bannerText,style:"solid",position:"top",align:"center",dismissible:true};
+  const s=V.set||{},b=s.announce||{on:s.bannerOn,text:s.bannerText,style:"solid",position:"top",align:"center",dismissible:true};
   const now=Date.now()+(V.clockOff||0);
   if(!b.on||!String(b.text||"").trim())return "";
   if(b.startsAt&&Date.parse(b.startsAt)>now)return "";
