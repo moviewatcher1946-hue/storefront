@@ -1,6 +1,6 @@
 /* V.ol: 0 = needs loading, 1 = loading, 2 = loaded, 3 = failed. V.oScope: "mine" (Orders page) or "all" (Admin, admins only). */
 function orders(){if(!P.user)return '<div class="pn" style="text-align:center">Sign in to see your orders.</div>';
-const body=V.ol==2&&V.oScope=="mine"?(V.orders.map(ord).join("")||'<div class="pn" style="text-align:center">No orders yet.<br><br><button onclick="go(\\'\\')">Start shopping</button></div>'):V.ol==3&&V.oScope=="mine"?'<div class="pn" style="text-align:center">Could not load your orders.<br><br><button onclick="V.ol=0;draw()">Try again</button></div>':'<div class="pn">Loading…</div>';
+const body=V.ol==2&&V.oScope=="mine"?(V.orders.map(ord).join("")||'<div class="pn" style="text-align:center">No orders yet.<br><br><button onclick="go(\'\')">Start shopping</button></div>'):V.ol==3&&V.oScope=="mine"?'<div class="pn" style="text-align:center">Could not load your orders.<br><br><button onclick="V.ol=0;draw()">Try again</button></div>':'<div class="pn">Loading…</div>';
 return `<h2 class="ph">Your orders</h2>`+body}
 /* cart */
 const vOf=(p,id)=>(p.variations||[]).find(x=>x.id==id||x.name==id);
