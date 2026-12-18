@@ -1,4 +1,4 @@
-/* store banner: the text and on/off come from the admin. Closing it hides it in this browser only;
+/* store banner: the text and on/off come from the admin and are saved on the server. Closing it hides it until this tab is reloaded;
    a changed message has a new key, so it shows again. Nothing is positioned over other layers. */
 const bannerKey=s=>{let h=0;for(const c of String(s||""))h=(h*31+c.charCodeAt(0))|0;return "bn-"+(h>>>0).toString(36)};
 function promoBanner(){

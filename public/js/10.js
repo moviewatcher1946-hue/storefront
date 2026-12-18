@@ -17,7 +17,12 @@ try{const o=await api("/orders",{method:"POST",body});b.disabled=false;b.classLi
 catch(e){b.disabled=false;b.innerHTML=t}}
 async function cancelO(id){if(!confirm("Cancel this order?"))return;try{await api("/orders/"+id+"/cancel",{method:"POST"});V.ol=0;await load();draw()}catch(e){toast(e.message||"Could not cancel")}}
 /* admin */
-let st;function ss(){clearTimeout(st);st=setTimeout(()=>api("/admin/settings",{method:"PUT",body:V.set}).then(()=>toast("Saved")).catch(()=>{}),500)}
+/* settings are saved to the server (and the database) about half a second after the last change. If the page is closed or hidden first, the pending save is sent right away. */
+let st,SS_PEND=0;
+function ssNow(){clearTimeout(st);SS_PEND=0;return api("/admin/settings",{method:"PUT",body:V.set}).then(()=>toast("Saved")).catch(()=>{})}
+function ss(){SS_PEND=1;clearTimeout(st);st=setTimeout(ssNow,500)}
+function ssFlush(){if(!SS_PEND||!P.token)return;SS_PEND=0;clearTimeout(st);try{fetch("/api/admin/settings",{method:"PUT",keepalive:true,headers:{"content-type":"application/json",authorization:"Bearer "+P.token},body:JSON.stringify(V.set)})}catch(e){}}
+addEventListener("pagehide",ssFlush);addEventListener("visibilitychange",()=>{if(document.hidden)ssFlush()});
 const shrink=(f,m)=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/webp",.88))};i.src=r.result};r.readAsDataURL(f)});
 async function up(el,key,m){const f=el.files[0];if(!f)return;V.set[key]=await shrink(f,m);ss();theme();draw()}
 async function imgT(el,i){const f=el.files[0];if(!f)return;V.set.promos=V.set.promos||[{},{},{}];V.set.promos[i]=V.set.promos[i]||{};V.set.promos[i].img=await shrink(f,900);ss();draw()}
@@ -34,5 +39,5 @@ async function bkRestore(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f
 let j;try{j=JSON.parse(await f.text())}catch(e){return toast("That file is not a valid backup")}
 if(!j||typeof j!="object"||Array.isArray(j))return toast("That file is not a valid backup");
 const n=k=>Array.isArray(j[k])?j[k].length:0;
-if(!confirm("Restore this backup?\n\n"+n("products")+" products, "+n("orders")+" orders, "+n("users")+" customers"+(j.site?", store settings":"")+".\nExisting items with the same number are replaced by the file's version. Nothing else is deleted."))return;
+if(!confirm("Restore this backup?\\n\\n"+n("products")+" products, "+n("orders")+" orders, "+n("users")+" customers"+(j.site?", store settings":"")+".\\nExisting items with the same number are replaced by the file's version. Nothing else is deleted."))return;
 try{const r=await api("/admin/restore",{method:"POST",body:j});delete PD[0];Object.keys(PD).forEach(k=>delete PD[k]);Object.keys(PL).forEach(k=>delete PL[k]);await load();V.ol=0;toast("Restored "+r.products+" products, "+r.orders+" orders, "+r.users+" customers");draw()}catch(e){}}
