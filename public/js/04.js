@@ -15,7 +15,7 @@ return `<div class="pn"><h3>Delivery location</h3>
 <div id="mapslot" class="mapslot" aria-label="Delivery map"></div><p class="pinhint" id="pinhint">${pinHint()}</p>
 <div class="locrow"><button type="button" class="g" onclick="locate()">${ic("pin")}Use my current location</button></div>
 ${a.city?`<p class="geo-s">Delivering to <b>${esc(line)}</b>${fee}</p>`:``}
-<label class="lb">Specific directions <small>(optional)</small><textarea id="fadir" rows="1" maxlength="200" placeholder="e.g. Blue gate beside the sari-sari store" onchange="P.addr.note=this.value.trim();save()">${esc(a.note||"")}</textarea></label>
+<label class="lb"><span>Specific directions <b aria-hidden="true" style="color:#c0392b">*</b></span><textarea id="fadir" aria-required="true" rows="1" maxlength="200" placeholder="e.g. Blue gate beside the sari-sari store" onchange="P.addr.note=this.value.trim();save()">${esc(a.note||"")}</textarea></label>
 <button type="button" class="g" onclick="setManual(${ADDR_MANUAL?"false":"true"})">${ADDR_MANUAL?"Hide address fields":"Change location manually"}</button>
 ${ADDR_MANUAL?manualFields(a,A):""}</div>`}
 function manualFields(a,A){const hints=brgyHints(a);return `

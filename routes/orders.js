@@ -34,6 +34,7 @@ router.post("/api/orders", lim(30), need(), wrap(async (q, s) => {
   let addr = null, pickup = "", fee = 0;
   if (m == "delivery") {
     const a = b.addr || {};
+    if (!str(a.note, 200)) throw bad("Add your specific directions so the rider can find you");
     const town = townOf(str(a.city, 60));
     if (!town) throw bad("Choose your municipality in " + AREA.province);
     if (!str(a.brgy, 80)) throw bad("Complete your delivery address");
@@ -41,7 +42,10 @@ router.post("/api/orders", lim(30), need(), wrap(async (q, s) => {
     fee = num((st.townFees || {})[town.name] ?? st.defaultFee ?? 100);
     addr = { region: AREA.region, prov: AREA.province, city: town.name, brgy: str(a.brgy, 80), street: str(a.street, 120), zip: str(a.zip, 10), note: str(a.note, 200), country: "Philippines", lat: coord(a.lat), lng: coord(a.lng) };
   } else {
-    pickup = str(b.pickup, 60); if (!pickup) throw bad("Choose a pickup time");
+    const pp = str(b.pickupPlace, 40), st0 = await site(), place = pp && pp !== "main" ? (st0.pickupPlaces || []).find(x => x.id === pp) : null;
+    if (pp && pp !== "main" && !place) throw bad("Choose a pickup place");
+    if (place) { if (!place.when) throw bad("That pickup place has no date yet"); pickup = str(place.name + " \u00b7 " + place.addr + " \u00b7 " + new Date(place.when).toLocaleString("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium", timeStyle: "short" }), 200); }
+    else { pickup = str(b.pickup, 60); if (!pickup) throw bad("Choose a pickup time"); }
   }
   const c = await db.connect();
   try {
