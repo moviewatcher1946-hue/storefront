@@ -76,3 +76,6 @@
  .locfoot button{width:100%}
  .locpage{padding-bottom:96px}
 }
+
+/* admin: one pickup place per box */
+.pp2{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}

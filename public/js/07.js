@@ -8,7 +8,7 @@ function promoBanner(){
   if(b.startsAt&&Date.parse(b.startsAt)>now)return "";
   if(b.endsAt&&Date.parse(b.endsAt)<=now)return "";
   const k=bannerKey([b.text,b.linkText,b.linkUrl,b.icon].join("|"));
-  let seen=null;try{seen=localStorage.getItem("banner-dismissed")}catch(e){}
+  let seen=null;try{seen=sessionStorage.getItem("banner-dismissed")}catch(e){}
   const closable=b.dismissible!==false;
   if(closable&&seen===k)return "";
   const bg=b.bg||"#530C6C",fg=b.fg||"#FFFFFF";
@@ -22,7 +22,7 @@ function promoBanner(){
   const place=b.position==="bottom"?"position:fixed;left:0;right:0;bottom:0;z-index:40;border-radius:0":"border-radius:10px;margin:0 0 14px";
   return `<div id="sbanner" role="status" style="display:flex;align-items:center;justify-content:${b.align==="left"?"flex-start":"center"};gap:10px;flex-wrap:wrap;padding:10px 14px;${place};background:${back};${edge}"><span>${b.icon?esc(b.icon)+" ":""}${esc(b.text)}</span>${link}${x}</div>`;
 }
-function dismissBanner(k){try{localStorage.setItem("banner-dismissed",k)}catch(e){}const b=$("sbanner");if(b)b.remove()}
+function dismissBanner(k){try{sessionStorage.setItem("banner-dismissed",k)}catch(e){}const b=$("sbanner");if(b)b.remove()}
 function shop(){const q=S.q.toLowerCase(),A=V.prods.filter(p=>!p.arch),adm=isA(),s=V.set,grouped=!S.cat&&!q,
 L=A.filter(p=>(!q||(p.name+p.cat).toLowerCase().includes(q))&&(!S.cat||p.cat==S.cat)&&(!S.max||p.price<=+S.max)),
 cats=[...new Set(A.map(p=>p.cat).filter(Boolean))],deals=L.filter(p=>p.was>p.price),pick=A.filter(p=>(p.favs||0)+(p.sold||0)>0).sort((a,b)=>((b.sold||0)+(b.favs||0))-((a.sold||0)+(a.favs||0))).slice(0,8),rec=(P.recent||[]).map(id=>A.find(p=>p.id==id)).filter(Boolean)[0],
