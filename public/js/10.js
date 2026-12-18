@@ -34,5 +34,5 @@ async function bkRestore(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f
 let j;try{j=JSON.parse(await f.text())}catch(e){return toast("That file is not a valid backup")}
 if(!j||typeof j!="object"||Array.isArray(j))return toast("That file is not a valid backup");
 const n=k=>Array.isArray(j[k])?j[k].length:0;
-if(!confirm("Restore this backup?\\n\\n"+n("products")+" products, "+n("orders")+" orders, "+n("users")+" customers"+(j.site?", store settings":"")+".\\nExisting items with the same number are replaced by the file's version. Nothing else is deleted."))return;
+if(!confirm("Restore this backup?\n\n"+n("products")+" products, "+n("orders")+" orders, "+n("users")+" customers"+(j.site?", store settings":"")+".\nExisting items with the same number are replaced by the file's version. Nothing else is deleted."))return;
 try{const r=await api("/admin/restore",{method:"POST",body:j});delete PD[0];Object.keys(PD).forEach(k=>delete PD[k]);Object.keys(PL).forEach(k=>delete PL[k]);await load();V.ol=0;toast("Restored "+r.products+" products, "+r.orders+" orders, "+r.users+" customers");draw()}catch(e){}}
