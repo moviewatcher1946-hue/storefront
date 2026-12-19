@@ -3,14 +3,14 @@ if(/GCash/.test(v))return '<div style="margin-top:12px;text-align:center"><img s
 if(v=="Cash on Delivery")return '<div style="margin-top:12px;text-align:center"><img src="/cod.svg" alt="" style="width:72px"><p style="margin:6px 0 0"><small>Pay the rider in cash when your order arrives.</small></p></div>';
 return "";}
 function payHint(){const e=$("ph");if(e)e.innerHTML=payHtml($("pay").value)}
-async function order(){if(!P.user)return auth();if(!navigator.onLine)return toast("You’re offline. Connect to the internet to place your order.");const b=$("po"),dl=P.m=="delivery",a=P.addr,ct=P.ct;
-if(!ct.name||!ct.phone)return toast("Add your name and mobile number");
-const nb=P.cart.find(needsOpt);if(nb){toast("Choose a size or option first");return go("product/"+nb.id)}
-const ov=P.cart.find(c=>{const p=V.prods.find(x=>x.id==c.id);return p&&c.n>room(p,c.vid,c.k)});if(ov)return toast("Please lower the quantity of items that are low on stock")
-if(dl&&!String(a.note||"").trim())return toast("Add your specific directions so the rider can find you");
-if(dl&&(!a.city||!a.brgy))return toast("Type your delivery location first, so we can confirm your municipality and barangay");
-if(dl&&(!a.lat||!a.lng))return toast("Pin your exact spot on the map so the rider can find you");
-if(dl&&a.lat&&a.lng&&(!inArea(+a.lat,+a.lng)||(MP.rg&&MP.rg.status=="outside")))return toast("Your map pin is outside "+AR().province+". Move it or remove it.");
+async function order(){if(!P.user)return auth();if(!navigator.onLine)return toast("You’re offline.");const b=$("po"),dl=P.m=="delivery",a=P.addr,ct=P.ct;
+if(!ct.name||!ct.phone)return toast("Enter your name and mobile number");
+const nb=P.cart.find(needsOpt);if(nb){toast("Choose a size or option");return go("product/"+nb.id)}
+const ov=P.cart.find(c=>{const p=V.prods.find(x=>x.id==c.id);return p&&c.n>room(p,c.vid,c.k)});if(ov)return toast("Lower the quantity of items that are low on stock")
+if(dl&&!String(a.note||"").trim())return toast("Add directions");
+if(dl&&(!a.city||!a.brgy))return toast("Enter your location");
+if(dl&&(!a.lat||!a.lng))return toast("Pin your location on the map");
+if(dl&&a.lat&&a.lng&&(!inArea(+a.lat,+a.lng)||(MP.rg&&MP.rg.status=="outside")))return toast("Your pin is outside "+AR().province+". Move it.");
 const body={items:P.cart.map(c=>({id:c.id,vid:c.vid,size:c.size,n:c.n})),method:P.m,pay:$("pay").value,name:ct.name,phone:ct.phone,note:P.note,addr:dl?a:null,pickup:dl?"":($("pk")?$("pk").value:""),pickupPlace:dl?"":(P.pkPlace||"main")};
 const t=b.innerHTML;b.disabled=true;b.innerHTML='<span class="sp"></span>';
 try{const o=await api("/orders",{method:"POST",body});b.disabled=false;b.classList.add("ok");b.innerHTML=CK+" Order #"+o.id;P.cart=[];P.note="";save();V.ol=0;await load();theme();setTimeout(()=>go("orders"),RM?0:800)}

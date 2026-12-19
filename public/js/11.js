@@ -2,7 +2,7 @@
    Everything here is plain, labelled and tap-friendly. Products are edited in one sheet with an explicit Save button. */
 const AD={tab:"orders",of:"todo",oq:"",pq:"",pf:"all"},LOW=5,SIZES=["XS","S","M","L","XL","2XL","3XL"];
 let AE=null; /* the product being edited in the sheet (null = sheet closed) */
-const TABS=[["orders","Orders","rec"],["products","Products","bag"],["settings","Shop settings","set"],["lumix","Lumix","lumix"]];
+const TABS=[["orders","Orders","rec"],["products","Products","bag"],["settings","Settings","set"],["lumix","Lumix","lumix"]];
 const adGo=(tab,of,pf)=>{AD.tab=tab;if(of)AD.of=of;if(pf)AD.pf=pf;draw()};
 
 /* ---------- orders ---------- */
