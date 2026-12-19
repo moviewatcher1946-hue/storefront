@@ -79,3 +79,6 @@
 
 /* admin: one pickup place per box */
 .pp2{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+
+/* admin: helper text is hidden, so the screens show only labels and fields */
+.adm .hint,.adm .fld small{display:none!important}
