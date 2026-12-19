@@ -4,19 +4,19 @@ function brgyHints(a){const paths=["/regions"],reg=(G.data["/regions"]||[]).find
 if(reg)paths.push("/regions/"+reg.code+"/provinces");const prv=reg&&(G.data["/regions/"+reg.code+"/provinces"]||[]).find(p=>/oriental mindoro/i.test(p.name));
 if(prv)paths.push("/provinces/"+prv.code+"/cities");const tw=prv&&a.city&&(G.data["/provinces/"+prv.code+"/cities"]||[]).find(c=>normTown(c.name)===normTown(a.city));
 if(tw)paths.push("/cities/"+tw.code+"/barangays");fetchGeo(paths);return tw?(G.data["/cities/"+tw.code+"/barangays"]||[]).map(b=>b.name):[]}
-/* the manual fields are hidden on every visit. Only the "Fill in manually" button shows them, and that choice is not saved. */
+/* the manual fields are hidden on every visit. Only the "Enter manually" button shows them, and that choice is not saved. */
 let ADDR_MANUAL=false;
 function setManual(v){ADDR_MANUAL=!!v;draw()}
 function addr(){return addrList()}
 function addrList(){const a=P.addr,A=AR(),fee=a.city?` · Delivery fee <b>${peso(townFee(a.city))}</b>`:"",line=[a.brgy,a.city].filter(Boolean).join(", ");
-return `<div class="pn"><h3>Delivery location</h3>
-<label class="lb"><span>Where should we deliver? <b aria-hidden="true" style="color:#c0392b">*</b></span><textarea aria-required="true" id="fatxt" rows="2" maxlength="400" placeholder="e.g. Pakas, Victoria" oninput="faType(this.value)">${esc(FA.txt)}</textarea></label>
+return `<div class="pn"><h3>Delivery</h3>
+<label class="lb"><span>Location <b aria-hidden="true" style="color:#c0392b">*</b></span><textarea aria-required="true" id="fatxt" rows="2" maxlength="400" placeholder="e.g. Pakas, Victoria" oninput="faType(this.value)">${esc(FA.txt)}</textarea></label>
 <p class="geo-s" id="famsg" aria-live="polite">${esc(FA.msg)}</p>
 <div id="mapslot" class="mapslot" aria-label="Delivery map"></div><p class="pinhint" id="pinhint">${pinHint()}</p>
-<div class="locrow"><button type="button" class="g" onclick="locate()">${ic("pin")}Use my current location</button></div>
-${a.city?`<p class="geo-s">Delivering to <b>${esc(line)}</b>${fee}</p>`:``}
-<label class="lb"><span>Specific directions <b aria-hidden="true" style="color:#c0392b">*</b></span><textarea id="fadir" aria-required="true" rows="1" maxlength="200" placeholder="e.g. Blue gate beside the sari-sari store" onchange="P.addr.note=this.value.trim();save()">${esc(a.note||"")}</textarea></label>
-<button type="button" class="g" onclick="setManual(${ADDR_MANUAL?"false":"true"})">${ADDR_MANUAL?"Hide address fields":"Change location manually"}</button>
+<div class="locrow"><button type="button" class="g" onclick="locate()">${ic("pin")}Use my location</button></div>
+${a.city?`<p class="geo-s">${esc(line)}${fee}</p>`:``}
+<label class="lb"><span>Directions <b aria-hidden="true" style="color:#c0392b">*</b></span><textarea id="fadir" aria-required="true" rows="1" maxlength="200" placeholder="e.g. Blue gate beside the sari-sari store" onchange="P.addr.note=this.value.trim();save()">${esc(a.note||"")}</textarea></label>
+<button type="button" class="g" onclick="setManual(${ADDR_MANUAL?"false":"true"})">${ADDR_MANUAL?"Hide fields":"Enter manually"}</button>
 ${ADDR_MANUAL?manualFields(a,A):""}</div>`}
 function manualFields(a,A){const hints=brgyHints(a);return `
 
@@ -29,7 +29,7 @@ function manualFields(a,A){const hints=brgyHints(a);return `
 <label>Postal code<input inputmode="numeric" value="${esc(a.zip)}" onchange="P.addr.zip=this.value;save()"></label></div>
 `}
 /* the map (Leaflet + OpenStreetMap) is downloaded only when an address form is on screen. The map element is kept alive between redraws. */
-/* the "use my current location" button is shown on phones and tablets only (touch screens); laptops and desktops get the map and the search instead */
+/* the "use my location" button is shown on phones and tablets only (touch screens); laptops and desktops get the map and the search instead */
 const LOCATE_OK=matchMedia("(pointer: coarse)").matches;
 const MP={el:null,map:null,mk:null,p:null,starting:0,failed:0,note:0};
 function loadLeaflet(){if(window.L&&window.L.map)return Promise.resolve();return MP.p||(MP.p=new Promise((ok,no)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(l);
