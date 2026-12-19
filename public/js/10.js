@@ -19,7 +19,7 @@ async function cancelO(id){if(!confirm("Cancel this order?"))return;try{await ap
 /* admin */
 /* settings are saved to the server (and the database) about half a second after the last change. If the page is closed or hidden first, the pending save is sent right away. */
 let st,SS_PEND=0;
-function ssNow(){clearTimeout(st);SS_PEND=0;return api("/admin/settings",{method:"PUT",body:V.set}).then(()=>toast("Saved")).catch(()=>{})}
+function ssNow(){clearTimeout(st);SS_PEND=0;const want=V.set;return saveApi("/admin/settings","PUT",want,async()=>{const j=await api("/bootstrap");const g=j.set||{};return (g.name||"")===(want.name||"")&&(g.tagline||"")===(want.tagline||"")&&(g.headline||"")===(want.headline||"")&&!!g.bannerOn===!!want.bannerOn&&(g.bannerTitle||"")===(want.bannerTitle||"")&&(g.bannerBody||"")===(want.bannerBody||"")}).then(()=>toast("Saved")).catch(()=>{})}
 function ss(){SS_PEND=1;clearTimeout(st);st=setTimeout(ssNow,500)}
 function ssFlush(){if(!SS_PEND||!P.token)return;SS_PEND=0;clearTimeout(st);try{fetch("/api/admin/settings",{method:"PUT",keepalive:true,headers:{"content-type":"application/json",authorization:"Bearer "+P.token},body:JSON.stringify(V.set)})}catch(e){}}
 addEventListener("pagehide",ssFlush);addEventListener("visibilitychange",()=>{if(document.hidden)ssFlush()});
