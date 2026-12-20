@@ -23,7 +23,7 @@ return `<div class="sh-bg" onclick="edClose()"></div><div class="sh" role="dialo
 <label class="fld">Name *<input data-first value="${esc(a.name)}" maxlength="120" placeholder="e.g. Faith over Fear T-shirt" oninput="edSet('name',this.value)"></label>
 <div class="two2"><label class="fld">Price (₱) *<input type="number" inputmode="decimal" min="0" step="0.01" value="${a.price}" oninput="edSet('price',this.value)"></label>
 <label class="fld">Old price (₱)<input type="number" inputmode="decimal" min="0" step="0.01" value="${a.was}" oninput="edSet('was',this.value)"><small></small></label></div>
-<label class="fld">Pre-order or note (optional)<input maxlength="120" value="${esc(a.note||"")}" placeholder="e.g. Pre-order: ships in 2 weeks" oninput="edSet('note',this.value)"><small>Shown under the product name. Shoppers see it.</small></label>
+<label class="fld">Pre-order or note (optional)<input maxlength="120" value="${esc(a.note||"")}" oninput="edSet('note',this.value)"><small>Shown under the product name. Shoppers see it.</small></label>
 <label class="fld" style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" ${a.hideStock?"checked":""} onchange="edSet('hideStock',this.checked)" style="width:auto;margin:0"> Hide the stock number from shoppers</label>
 <div class="two2"><label class="fld">Stock *<input type="number" inputmode="numeric" min="0" value="${a.stock}" oninput="edSet('stock',this.value)"><small></small></label>
 <label class="fld">Category<input list="cats" value="${esc(a.cat)}" maxlength="60" placeholder="Pick or type" oninput="edSet('cat',this.value)"></label></div>
